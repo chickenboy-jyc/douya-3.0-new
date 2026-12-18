@@ -1,0 +1,19 @@
+{
+  "name": "douya-claw",
+  "version": "3.0.0",
+  "private": true,
+  "author": "Douya",
+  "description": "DOUYA 3.0 — 豆芽 AI 桌面客户端（Electron + React + Node）",
+  "main": "src/main/main.js",
+  "dependencies": {
+    "antd": "^5.22.0",
+    "electron-updater": "^6.8.3",
+    "highlight.js": "^11.10.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "rehype-highlight": "^7.0.0",
+    "remark-gfm": "^4.0.0",
+    "ws": "^8.21.3"
+  }
+}

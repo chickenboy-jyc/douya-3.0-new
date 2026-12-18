@@ -1,0 +1,18 @@
+{
+  "name": "内容创作 playbook",
+  "description": "豆芽「内容创作」模块的攻略：5 类身份（厂家/门诊/医生/经销商/平台）各自的经营目标与内容任务清单，以及文案创作、活动策划、媒体传播、GEO 内容、产品营销、危机公关等 18 种文体的写作指令原文。用户要写文案、科普、朋友圈、公众号文章、短视频脚本、活动方案、产品卖点、招商话术时，先调它拿清单与写法，再按豆芽协议（先推演→给方案→问一句→写文件）产出。",
+  "type": "js",
+  "timeoutMs": 15000,
+  "params": [
+    {
+      "name": "role",
+      "label": "身份：manufacturer(厂家) / clinic(门诊) / doctor(医生) / dealer(经销商) / platform(平台)；留空=全部",
+      "default": ""
+    },
+    {
+      "name": "capability",
+      "label": "文体 id：content(文案) / activity(活动策划) / media(媒体传播) / geo(GEO内容) / product(产品营销) / crisis(危机公关) / chat(通用)；留空=清单",
+      "default": ""
+    }
+  ]
+}

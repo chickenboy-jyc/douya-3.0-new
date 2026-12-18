@@ -1,0 +1,13 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+*.bak
+*.bak-*
+*.tmp
+
+# 测试运行时生成的文件
+tests/_init_unit.json
+tests/_n49f_unit.json
+tests/_n52a_unit_result.json
+tests/fixtures/**/_tmp/

@@ -1,0 +1,18 @@
+{
+  "name": "竞品分析 playbook",
+  "description": "豆芽「竞品分析」模块的 4 个问答提示词（同行是谁 / 卖什么价位 / 最近在做什么 / 我们的空子在哪）与「我方 vs 竞品」对比报告结构（8 个对比维度 + 逐家画像 + 机会点 + 监测建议）。用户要做竞品调研、竞品对比、找差异化机会时先调它。硬约束：查不到的数字写「未获取到」，严禁编造。",
+  "type": "js",
+  "timeoutMs": 15000,
+  "params": [
+    {
+      "name": "question",
+      "label": "问题：q1(同行是谁) / q2(卖什么价位) / q3(最近在做什么) / q4(空子在哪)；留空=全部",
+      "default": ""
+    },
+    {
+      "name": "role",
+      "label": "身份（可选）：manufacturer / clinic / doctor / dealer / platform，用于提示该身份关心的竞品角度",
+      "default": ""
+    }
+  ]
+}

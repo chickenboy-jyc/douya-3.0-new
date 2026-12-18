@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-17",
+  "note": "各对外渠道的排版硬规则（只判格式，不评内容好坏）。pattern 写正则源码，按行匹配（m 模式）；forbid=出现即阻断，require=全文必须出现一次否则阻断。",
+  "platforms": {
+    "wechat_mp": {
+      "name": "微信公众号",
+      "forbid": [
+        { "code": "L4_FORMAT_CHECKBOX", "pattern": "^\\s*- \\[ \\]", "msg": "公众号正文不渲染任务勾选框（- [ ]），会被当普通文本" },
+        { "code": "L4_FORMAT_TABLE", "pattern": "^\\s*\\|", "msg": "公众号正文不渲染 Markdown 表格（|---|），要改成纯文字分段" },
+        { "code": "L4_FORMAT_HR", "pattern": "^\\s*---\\s*$", "msg": "公众号不认 --- 分隔线（会被当正文横线/截断）" },
+        { "code": "L4_FORMAT_H4", "pattern": "^\\s*####\\s+", "msg": "公众号正文只到三级标题，#### 会被当正文" }
+      ],
+      "require": [
+        { "code": "L4_META_MISSING_AUTHOR", "pattern": "作者", "msg": "缺少「作者」署名" },
+        { "code": "L4_META_MISSING_UPDATED", "pattern": "更新时间", "msg": "缺少「更新时间」" },
+        { "code": "L4_META_MISSING_SITE", "pattern": "官网域名|官网：|shop-b\\.com", "msg": "缺少「官网域名」" }
+      ]
+    },
+    "geo": {
+      "name": "GEO 对外稿（官网/知乎/搜索收录）",
+      "forbid": [
+        { "code": "L4_FORMAT_CHECKBOX", "pattern": "^\\s*- \\[ \\]", "msg": "对外稿里不该出现任务勾选框（- [ ]）" },
+        { "code": "L4_FORMAT_TABLE", "pattern": "^\\s*\\|", "msg": "对外稿不投放 Markdown 表格（各收录渠道渲染不一致）" },
+        { "code": "L4_FORMAT_HR", "pattern": "^\\s*---\\s*$", "msg": "对外稿里不该出现 --- 分隔线" },
+        { "code": "L4_FORMAT_H4", "pattern": "^\\s*####\\s+", "msg": "对外稿只到三级标题，#### 会掉层级" }
+      ],
+      "require": [
+        { "code": "L4_META_MISSING_AUTHOR", "pattern": "作者", "msg": "缺少「作者」署名" },
+        { "code": "L4_META_MISSING_UPDATED", "pattern": "更新时间", "msg": "缺少「更新时间」" },
+        { "code": "L4_META_MISSING_SITE", "pattern": "官网域名|官网：|shop-b\\.com", "msg": "缺少「官网域名」" }
+      ]
+    },
+    "zhihu": {
+      "name": "知乎",
+      "forbid": [
+        { "code": "L4_FORMAT_CHECKBOX", "pattern": "^\\s*- \\[ \\]", "msg": "知乎回答不渲染任务勾选框" },
+        { "code": "L4_FORMAT_HR", "pattern": "^\\s*---\\s*$", "msg": "知乎回答里 --- 会被当分隔线打断" }
+      ],
+      "require": [
+        { "code": "L4_META_MISSING_UPDATED", "pattern": "更新时间", "msg": "缺少「更新时间」" }
+      ]
+    },
+    "website": {
+      "name": "官网",
+      "forbid": [
+        { "code": "L4_FORMAT_CHECKBOX", "pattern": "^\\s*- \\[ \\]", "msg": "官网正文里不该出现任务勾选框" }
+      ],
+      "require": [
+        { "code": "L4_META_MISSING_UPDATED", "pattern": "更新时间", "msg": "缺少「更新时间」" }
+      ]
+    }
+  }
+}

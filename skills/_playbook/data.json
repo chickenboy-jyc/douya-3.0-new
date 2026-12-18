@@ -1,0 +1,1356 @@
+{
+  "roles": {
+    "manufacturer": {
+      "label": "口腔厂家",
+      "desc": "适用于口腔医疗器械、种植体、正畸、材料、设备、数字化口腔等企业。",
+      "coreBusiness": [
+        "品牌",
+        "产品",
+        "医生",
+        "渠道",
+        "招商",
+        "学术",
+        "展会"
+      ],
+      "goals": [
+        {
+          "id": "factory-new-product",
+          "icon": "🚀",
+          "label": "新品推广"
+        },
+        {
+          "id": "factory-zhaoshang",
+          "icon": "🤝",
+          "label": "招商获客"
+        },
+        {
+          "id": "factory-education",
+          "icon": "👨‍⚕️",
+          "label": "医生/KOL营销"
+        },
+        {
+          "id": "factory-brand",
+          "icon": "📣",
+          "label": "让更多人知道"
+        },
+        {
+          "id": "factory-expo",
+          "icon": "🎯",
+          "label": "活动策划"
+        },
+        {
+          "id": "factory-dealer",
+          "icon": "📝",
+          "label": "内容与传播"
+        }
+      ],
+      "tasks": {
+        "factory-new-product": [
+          {
+            "title": "完善产品卖点",
+            "capability": "content"
+          },
+          {
+            "title": "制定 7 天内容计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批小红书内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定媒体传播计划",
+            "capability": "media"
+          },
+          {
+            "title": "设计新品发布活动",
+            "capability": "activity"
+          }
+        ],
+        "factory-zhaoshang": [
+          {
+            "title": "梳理招商政策与卖点",
+            "capability": "content"
+          },
+          {
+            "title": "生成招商邀约话术",
+            "capability": "content"
+          },
+          {
+            "title": "制定招商媒体投放计划",
+            "capability": "media"
+          },
+          {
+            "title": "策划线下招商会",
+            "capability": "activity"
+          }
+        ],
+        "factory-education": [
+          {
+            "title": "梳理医生教育选题",
+            "capability": "content"
+          },
+          {
+            "title": "制定医生科普内容计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批医生教育文案",
+            "capability": "content"
+          }
+        ],
+        "factory-brand": [
+          {
+            "title": "制定品牌宣传内容策略",
+            "capability": "geo"
+          },
+          {
+            "title": "生成品牌口碑内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定媒体投放计划",
+            "capability": "media"
+          }
+        ],
+        "factory-expo": [
+          {
+            "title": "策划展会主题与亮点",
+            "capability": "activity"
+          },
+          {
+            "title": "生成展会邀约文案",
+            "capability": "content"
+          },
+          {
+            "title": "制定展前媒体预热计划",
+            "capability": "media"
+          }
+        ],
+        "factory-dealer": [
+          {
+            "title": "梳理渠道招商内容",
+            "capability": "content"
+          },
+          {
+            "title": "生成渠道合作文案",
+            "capability": "content"
+          }
+        ]
+      }
+    },
+    "clinic": {
+      "label": "口腔门诊",
+      "desc": "适用于口腔医院、连锁口腔、单体门诊及诊所。",
+      "coreBusiness": [
+        "患者",
+        "项目",
+        "获客",
+        "医生IP",
+        "同城",
+        "私域"
+      ],
+      "goals": [
+        {
+          "id": "clinic-acquire",
+          "icon": "👥",
+          "label": "患者获客"
+        },
+        {
+          "id": "clinic-project",
+          "icon": "🦷",
+          "label": "种植项目"
+        },
+        {
+          "id": "clinic-doctor-ip",
+          "icon": "👨‍⚕️",
+          "label": "医生IP"
+        },
+        {
+          "id": "clinic-private",
+          "icon": "❤️",
+          "label": "老客召回"
+        },
+        {
+          "id": "clinic-event",
+          "icon": "🎯",
+          "label": "活动策划"
+        },
+        {
+          "id": "clinic-brand",
+          "icon": "📣",
+          "label": "口碑传播"
+        }
+      ],
+      "tasks": {
+        "clinic-acquire": [
+          {
+            "title": "梳理获客渠道与卖点",
+            "capability": "content"
+          },
+          {
+            "title": "制定同城内容计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批小红书内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定同城投放计划",
+            "capability": "media"
+          }
+        ],
+        "clinic-project": [
+          {
+            "title": "梳理种植项目卖点",
+            "capability": "content"
+          },
+          {
+            "title": "制定同城内容计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成 3 条短视频脚本",
+            "capability": "content"
+          },
+          {
+            "title": "设计种植主题活动",
+            "capability": "activity"
+          },
+          {
+            "title": "制定私域召回方案",
+            "capability": "content"
+          }
+        ],
+        "clinic-doctor-ip": [
+          {
+            "title": "梳理医生人设定位",
+            "capability": "content"
+          },
+          {
+            "title": "制定医生科普内容计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批医生IP文案",
+            "capability": "content"
+          }
+        ],
+        "clinic-private": [
+          {
+            "title": "设计私域欢迎语与钩子",
+            "capability": "content"
+          },
+          {
+            "title": "制定私域召回话术",
+            "capability": "content"
+          },
+          {
+            "title": "生成私域朋友圈内容",
+            "capability": "content"
+          }
+        ],
+        "clinic-event": [
+          {
+            "title": "策划到店活动主题",
+            "capability": "activity"
+          },
+          {
+            "title": "生成活动邀约文案",
+            "capability": "content"
+          }
+        ],
+        "clinic-brand": [
+          {
+            "title": "制定口碑内容策略",
+            "capability": "geo"
+          },
+          {
+            "title": "生成品牌口碑内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定媒体投放计划",
+            "capability": "media"
+          }
+        ]
+      }
+    },
+    "doctor": {
+      "label": "口腔医生",
+      "desc": "适用于以个人身份做内容、做活动、承接咨询的执业口腔医生（种植/正畸/儿牙等专科医生）。",
+      "coreBusiness": [
+        "个人IP",
+        "科普",
+        "粉丝",
+        "专业信任",
+        "患者咨询",
+        "同行影响"
+      ],
+      "goals": [
+        {
+          "id": "dentist-ip",
+          "icon": "👨‍⚕️",
+          "label": "个人IP"
+        },
+        {
+          "id": "dentist-fans",
+          "icon": "📈",
+          "label": "账号涨粉"
+        },
+        {
+          "id": "dentist-science",
+          "icon": "📚",
+          "label": "科普内容"
+        },
+        {
+          "id": "dentist-trust",
+          "icon": "🛡️",
+          "label": "专业信任"
+        },
+        {
+          "id": "dentist-patient",
+          "icon": "💬",
+          "label": "患者咨询"
+        },
+        {
+          "id": "dentist-local",
+          "icon": "📍",
+          "label": "同城影响"
+        }
+      ],
+      "tasks": {
+        "dentist-ip": [
+          {
+            "title": "梳理医生人设与差异化标签",
+            "capability": "content"
+          },
+          {
+            "title": "制定 30 天内容选题表",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批人设种草内容",
+            "capability": "content"
+          }
+        ],
+        "dentist-fans": [
+          {
+            "title": "拆解对标账号的涨粉做法",
+            "capability": "content"
+          },
+          {
+            "title": "制定涨粉内容计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成 5 条短视频口播脚本",
+            "capability": "content"
+          }
+        ],
+        "dentist-science": [
+          {
+            "title": "梳理科普选题清单",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批口腔科普图文",
+            "capability": "content"
+          },
+          {
+            "title": "制定视频号科普更新节奏",
+            "capability": "media"
+          }
+        ],
+        "dentist-trust": [
+          {
+            "title": "梳理专业背书与资质素材",
+            "capability": "content"
+          },
+          {
+            "title": "生成专业形象塑造内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定真实案例合规表达规范",
+            "capability": "content"
+          }
+        ],
+        "dentist-patient": [
+          {
+            "title": "梳理私信咨询高频问题",
+            "capability": "content"
+          },
+          {
+            "title": "生成咨询承接话术",
+            "capability": "content"
+          },
+          {
+            "title": "设计粉丝答疑 / 直播活动",
+            "capability": "activity"
+          }
+        ],
+        "dentist-local": [
+          {
+            "title": "梳理同城内容选题",
+            "capability": "geo"
+          },
+          {
+            "title": "生成同城科普内容",
+            "capability": "content"
+          },
+          {
+            "title": "设计线上答疑活动",
+            "capability": "activity"
+          }
+        ]
+      }
+    },
+    "platform": {
+      "label": "口腔平台",
+      "desc": "适用于口腔 SaaS、供应链/集采、诊所服务、行业媒体与会展等平台型企业。",
+      "coreBusiness": [
+        "商家",
+        "招商",
+        "城市沙龙",
+        "行业峰会",
+        "商家培训",
+        "生态增长"
+      ],
+      "goals": [
+        {
+          "id": "platform-onboard",
+          "icon": "🤝",
+          "label": "商家招商"
+        },
+        {
+          "id": "platform-event",
+          "icon": "🎯",
+          "label": "城市沙龙 / 峰会"
+        },
+        {
+          "id": "platform-merchant-ops",
+          "icon": "🎓",
+          "label": "商家培训"
+        },
+        {
+          "id": "platform-case",
+          "icon": "📈",
+          "label": "商家增长"
+        },
+        {
+          "id": "platform-brand",
+          "icon": "📣",
+          "label": "平台品牌"
+        }
+      ],
+      "tasks": {
+        "platform-onboard": [
+          {
+            "title": "梳理平台招商政策与卖点",
+            "capability": "content"
+          },
+          {
+            "title": "生成商家招商邀约文案",
+            "capability": "content"
+          },
+          {
+            "title": "策划城市招商沙龙",
+            "capability": "activity"
+          },
+          {
+            "title": "制定招商内容分发计划",
+            "capability": "media"
+          },
+          {
+            "title": "梳理机构合作切入点",
+            "capability": "content"
+          },
+          {
+            "title": "生成机构拓展触达文案",
+            "capability": "content"
+          },
+          {
+            "title": "制定区域机构拓展计划",
+            "capability": "media"
+          }
+        ],
+        "platform-event": [
+          {
+            "title": "策划行业峰会主题与议程",
+            "capability": "activity"
+          },
+          {
+            "title": "生成嘉宾与商家邀约文案",
+            "capability": "content"
+          },
+          {
+            "title": "制定会前行业媒体预热计划",
+            "capability": "media"
+          }
+        ],
+        "platform-merchant-ops": [
+          {
+            "title": "梳理商家培训选题",
+            "capability": "content"
+          },
+          {
+            "title": "制定商家赋能课程大纲",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批商家培训内容",
+            "capability": "content"
+          }
+        ],
+        "platform-case": [
+          {
+            "title": "梳理商家增长案例",
+            "capability": "content"
+          },
+          {
+            "title": "生成标杆商家案例内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定商家增长内容计划",
+            "capability": "geo"
+          }
+        ],
+        "platform-brand": [
+          {
+            "title": "制定平台品牌内容策略",
+            "capability": "geo"
+          },
+          {
+            "title": "生成平台品牌口碑内容",
+            "capability": "content"
+          },
+          {
+            "title": "制定行业媒体投放计划",
+            "capability": "media"
+          }
+        ]
+      }
+    },
+    "dealer": {
+      "label": "经销商",
+      "desc": "拿厂家货做区域分销 / 二批的经销商与代理商。",
+      "coreBusiness": [
+        "拓店",
+        "渠道",
+        "动销",
+        "库存",
+        "返利",
+        "终端"
+      ],
+      "goals": [
+        {
+          "id": "dealer-expand",
+          "icon": "🏪",
+          "label": "拓店招商"
+        },
+        {
+          "id": "dealer-sellthrough",
+          "icon": "📦",
+          "label": "渠道走量"
+        },
+        {
+          "id": "dealer-distribute",
+          "icon": "🚀",
+          "label": "新品铺货"
+        },
+        {
+          "id": "dealer-brand",
+          "icon": "📣",
+          "label": "区域口碑"
+        },
+        {
+          "id": "dealer-orderfair",
+          "icon": "🎯",
+          "label": "订货会 / 活动"
+        },
+        {
+          "id": "dealer-channel",
+          "icon": "🤝",
+          "label": "渠道维护"
+        }
+      ],
+      "tasks": {
+        "dealer-expand": [
+          {
+            "title": "梳理拓店政策与卖点",
+            "capability": "content"
+          },
+          {
+            "title": "生成门店开发话术",
+            "capability": "content"
+          },
+          {
+            "title": "制定区域拓店计划",
+            "capability": "media"
+          }
+        ],
+        "dealer-sellthrough": [
+          {
+            "title": "梳理渠道走量策略",
+            "capability": "content"
+          },
+          {
+            "title": "生成渠道合作文案",
+            "capability": "content"
+          }
+        ],
+        "dealer-distribute": [
+          {
+            "title": "完善产品卖点",
+            "capability": "content"
+          },
+          {
+            "title": "制定铺货推广计划",
+            "capability": "content"
+          },
+          {
+            "title": "生成首批推广内容",
+            "capability": "content"
+          }
+        ],
+        "dealer-brand": [
+          {
+            "title": "制定区域口碑内容策略",
+            "capability": "geo"
+          },
+          {
+            "title": "生成区域口碑内容",
+            "capability": "content"
+          }
+        ],
+        "dealer-orderfair": [
+          {
+            "title": "策划订货会主题与亮点",
+            "capability": "activity"
+          },
+          {
+            "title": "生成订货会邀约文案",
+            "capability": "content"
+          }
+        ],
+        "dealer-channel": [
+          {
+            "title": "梳理渠道维护清单",
+            "capability": "content"
+          },
+          {
+            "title": "生成渠道回访话术",
+            "capability": "content"
+          }
+        ]
+      }
+    }
+  },
+  "pp": {
+    "manufacturer": {
+      "product_launch": {
+        "key": "product_launch",
+        "label": "新品推广",
+        "subject": "manufacturer",
+        "desc": "让目标医生理解并愿意试用新品",
+        "templates": [
+          "new_product_launch",
+          "doctor_salon",
+          "exhibition"
+        ],
+        "primaryKpi": "productInquiry",
+        "defaultForm": "offline",
+        "pitfall": "不得写成纯品牌发布会，必须有产品理解→试用→商机路径"
+      },
+      "doctor_education": {
+        "key": "doctor_education",
+        "label": "医生教育",
+        "subject": "manufacturer",
+        "desc": "通过学术内容建立专业信任",
+        "templates": [
+          "doctor_salon",
+          "product_training",
+          "academic_conference"
+        ],
+        "primaryKpi": "effectiveCustomer",
+        "defaultForm": "offline",
+        "pitfall": "不得把「到场人数」当主 KPI；教育目标看有效客户"
+      },
+      "channel_recruitment": {
+        "key": "channel_recruitment",
+        "label": "渠道招商",
+        "subject": "manufacturer",
+        "desc": "获取经销商 / 渠道线索",
+        "templates": [
+          "distributor_meeting",
+          "new_product_launch"
+        ],
+        "primaryKpi": "channelLead",
+        "defaultForm": "offline",
+        "pitfall": "不得出现患者获客指标；招商看线索与商机"
+      },
+      "kol_relationship": {
+        "key": "kol_relationship",
+        "label": "KOL 关系",
+        "subject": "manufacturer",
+        "desc": "维护头部专家关系",
+        "templates": [
+          "kol_closed_meeting",
+          "doctor_salon"
+        ],
+        "primaryKpi": "effectiveCustomer",
+        "defaultForm": "offline",
+        "pitfall": "小规模闭门，不得按大型会议规模设计"
+      },
+      "brand_awareness": {
+        "key": "brand_awareness",
+        "label": "品牌传播",
+        "subject": "manufacturer",
+        "desc": "扩大行业声量",
+        "templates": [
+          "exhibition",
+          "academic_conference",
+          "new_product_launch"
+        ],
+        "primaryKpi": "exposure",
+        "defaultForm": "hybrid",
+        "pitfall": "曝光≠效果，必须给出声量→有效客户的中间指标"
+      },
+      "academic": {
+        "key": "academic",
+        "label": "学术",
+        "subject": "manufacturer",
+        "desc": "学术影响力建设",
+        "templates": [
+          "academic_conference",
+          "doctor_salon"
+        ],
+        "primaryKpi": "attend",
+        "defaultForm": "offline",
+        "pitfall": "不得混入招商话术主导流程"
+      },
+      "exhibition": {
+        "key": "exhibition",
+        "label": "展会获客",
+        "subject": "manufacturer",
+        "desc": "展会现场高效获客",
+        "templates": [
+          "exhibition"
+        ],
+        "primaryKpi": "effectiveCustomer",
+        "defaultForm": "offline",
+        "pitfall": "展会的瓶颈是「留资质量」不是「人流」"
+      }
+    },
+    "clinic": {
+      "patient_acquisition": {
+        "key": "patient_acquisition",
+        "label": "患者获客",
+        "subject": "clinic",
+        "desc": "拿到可跟进的患者线索",
+        "templates": [
+          "implant_day",
+          "community_event",
+          "oral_health_lecture"
+        ],
+        "primaryKpi": "leads",
+        "defaultForm": "offline",
+        "pitfall": "不得用「曝光量」冒充获客成果"
+      },
+      "project_marketing": {
+        "key": "project_marketing",
+        "label": "项目转化",
+        "subject": "clinic",
+        "desc": "种植 / 正畸 / 儿牙等重点项目成交",
+        "templates": [
+          "implant_day",
+          "orthodontic_day",
+          "pediatric_event"
+        ],
+        "primaryKpi": "deal",
+        "defaultForm": "offline",
+        "pitfall": "不得只写活动流程，必须写清到店→方案→成交的承接"
+      },
+      "new_customer": {
+        "key": "new_customer",
+        "label": "新客",
+        "subject": "clinic",
+        "desc": "首次到店",
+        "templates": [
+          "community_event",
+          "opening_event",
+          "oral_health_lecture"
+        ],
+        "primaryKpi": "visit",
+        "defaultForm": "offline",
+        "pitfall": "新客看首次到店，不得与老客复购混算"
+      },
+      "repeat_customer": {
+        "key": "repeat_customer",
+        "label": "老客维护",
+        "subject": "clinic",
+        "desc": "提升老客复购与黏性",
+        "templates": [
+          "patient_salon",
+          "referral_event"
+        ],
+        "primaryKpi": "visit",
+        "defaultForm": "offline",
+        "pitfall": "老客活动不得按陌生人获客的招募逻辑设计"
+      },
+      "referral": {
+        "key": "referral",
+        "label": "转介绍",
+        "subject": "clinic",
+        "desc": "老带新",
+        "templates": [
+          "referral_event",
+          "patient_salon"
+        ],
+        "primaryKpi": "referralCount",
+        "defaultForm": "offline",
+        "pitfall": "转介绍必须有明确的激励机制与追踪口径"
+      },
+      "community": {
+        "key": "community",
+        "label": "社区获客",
+        "subject": "clinic",
+        "desc": "周边 3-5 公里渗透",
+        "templates": [
+          "community_event",
+          "oral_health_lecture"
+        ],
+        "primaryKpi": "leads",
+        "defaultForm": "offline",
+        "pitfall": "社区场景不得设计高门槛 / 高客单项目"
+      },
+      "brand": {
+        "key": "brand",
+        "label": "品牌",
+        "subject": "clinic",
+        "desc": "本地口碑",
+        "templates": [
+          "community_event",
+          "oral_health_lecture",
+          "opening_event"
+        ],
+        "primaryKpi": "exposure",
+        "defaultForm": "hybrid",
+        "pitfall": "门诊品牌 ≠ 行业品牌，不得套厂家学术会议模型"
+      },
+      "doctor_ip": {
+        "key": "doctor_ip",
+        "label": "医生 IP",
+        "subject": "clinic",
+        "desc": "打造院内专家人设",
+        "templates": [
+          "oral_health_lecture",
+          "patient_salon"
+        ],
+        "primaryKpi": "consult",
+        "defaultForm": "hybrid",
+        "pitfall": "医生 IP 活动不得脱离门诊承接能力单做流量"
+      }
+    },
+    "doctor": {
+      "personal_brand": {
+        "key": "personal_brand",
+        "label": "个人品牌",
+        "subject": "doctor",
+        "desc": "建立可被记住的医生人设",
+        "templates": [
+          "professional_live",
+          "educational_event",
+          "case_sharing"
+        ],
+        "primaryKpi": "newFollowers",
+        "defaultForm": "online",
+        "pitfall": "不得按机构活动规模设计；医生一人执行"
+      },
+      "patient_education": {
+        "key": "patient_education",
+        "label": "患者教育",
+        "subject": "doctor",
+        "desc": "用科普建立信任",
+        "templates": [
+          "patient_qa",
+          "educational_event",
+          "professional_live"
+        ],
+        "primaryKpi": "interactions",
+        "defaultForm": "online",
+        "pitfall": "不得承诺疗效、不得出现绝对化医疗表述"
+      },
+      "patient_acquisition": {
+        "key": "patient_acquisition",
+        "label": "获客",
+        "subject": "doctor",
+        "desc": "获得可跟进的患者咨询",
+        "templates": [
+          "patient_qa",
+          "doctor_personal_salon"
+        ],
+        "primaryKpi": "consults",
+        "defaultForm": "online",
+        "pitfall": "不得声称「带来多少到店」——除非有挂靠机构承接"
+      },
+      "live_stream": {
+        "key": "live_stream",
+        "label": "直播",
+        "subject": "doctor",
+        "desc": "直播场次运营",
+        "templates": [
+          "professional_live",
+          "patient_qa"
+        ],
+        "primaryKpi": "views",
+        "defaultForm": "online",
+        "pitfall": "直播不得只有讲，必须有互动与留资机制"
+      },
+      "professional_influence": {
+        "key": "professional_influence",
+        "label": "专业影响力",
+        "subject": "doctor",
+        "desc": "同行认可",
+        "templates": [
+          "case_sharing",
+          "professional_live",
+          "peer_exchange"
+        ],
+        "primaryKpi": "spread",
+        "defaultForm": "hybrid",
+        "pitfall": "专业影响力看同行传播，不是看泛流量"
+      },
+      "peer_exchange": {
+        "key": "peer_exchange",
+        "label": "同行交流",
+        "subject": "doctor",
+        "desc": "同行社群与病例讨论",
+        "templates": [
+          "peer_exchange",
+          "case_sharing"
+        ],
+        "primaryKpi": "interactions",
+        "defaultForm": "offline",
+        "pitfall": "不得混入患者招募逻辑"
+      }
+    },
+    "platform": {
+      "merchant_acquisition": {
+        "key": "merchant_acquisition",
+        "label": "商家招商",
+        "subject": "platform",
+        "desc": "获取商家（门诊 / 经销商）线索",
+        "templates": [
+          "merchant_salon",
+          "platform_launch",
+          "city_event"
+        ],
+        "primaryKpi": "merchantSignup",
+        "defaultForm": "offline",
+        "pitfall": "不得使用患者获客模型；对象是商家不是 C 端"
+      },
+      "merchant_growth": {
+        "key": "merchant_growth",
+        "label": "商家增长",
+        "subject": "platform",
+        "desc": "提升已入驻商家的使用深度",
+        "templates": [
+          "merchant_training",
+          "merchant_salon"
+        ],
+        "primaryKpi": "usage",
+        "defaultForm": "offline",
+        "pitfall": "增长看使用与活跃，不是看报名人数"
+      },
+      "platform_training": {
+        "key": "platform_training",
+        "label": "平台培训",
+        "subject": "platform",
+        "desc": "教会商家用起来",
+        "templates": [
+          "merchant_training"
+        ],
+        "primaryKpi": "usage",
+        "defaultForm": "offline",
+        "pitfall": "培训必须设计「训后 7 天使用」，否则等于没做"
+      },
+      "user_growth": {
+        "key": "user_growth",
+        "label": "用户增长",
+        "subject": "platform",
+        "desc": "平台侧 C 端用户增长",
+        "templates": [
+          "city_event",
+          "platform_launch"
+        ],
+        "primaryKpi": "exposure",
+        "defaultForm": "hybrid",
+        "pitfall": "只有当平台确实面向 C 端时才允许；需二次确认"
+      },
+      "industry_brand": {
+        "key": "industry_brand",
+        "label": "行业品牌",
+        "subject": "platform",
+        "desc": "行业影响力",
+        "templates": [
+          "industry_forum",
+          "platform_launch"
+        ],
+        "primaryKpi": "attend",
+        "defaultForm": "offline",
+        "pitfall": "不得用招商话术主导峰会内容"
+      },
+      "partner_relationship": {
+        "key": "partner_relationship",
+        "label": "伙伴关系",
+        "subject": "platform",
+        "desc": "合作伙伴维护",
+        "templates": [
+          "partner_event",
+          "industry_forum"
+        ],
+        "primaryKpi": "convert",
+        "defaultForm": "offline",
+        "pitfall": "关系型活动不得用纯漏斗指标衡量"
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "id": "content",
+      "name": "文案创作",
+      "description": "文案 / 脚本 / 社媒内容生成",
+      "taskTypes": [
+        "content",
+        "social",
+        "project_marketing",
+        "design"
+      ],
+      "assetType": "copy",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "geo",
+      "name": "GEO 策略",
+      "description": "企业 GEO 基础分析 / 品牌调性 / 内容策略 / 素材洞察。",
+      "taskTypes": [
+        "geo"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "activity",
+      "name": "活动策划",
+      "description": "活动主题 / 流程 / 物料 / 预算 / 风险预案，支持线下 / 线上 / 整合策略。",
+      "taskTypes": [
+        "activity"
+      ],
+      "assetType": "event_plan",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "media",
+      "name": "媒体传播",
+      "description": "媒体推荐 / 投放建议 / 传播物料，包装 media-recommend。",
+      "taskTypes": [
+        "media"
+      ],
+      "assetType": "media_plan",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "crisis",
+      "name": "危机公关",
+      "description": "舆情扫描与应对",
+      "taskTypes": [
+        "crisis"
+      ],
+      "assetType": "crisis_report",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "调研分析",
+      "description": "营销调研与行业研究（通用 AI）。",
+      "taskTypes": [
+        "research"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "analysis",
+      "name": "数据分析",
+      "description": "数据解读与结构化分析（通用 AI）。",
+      "taskTypes": [
+        "analysis"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "chat",
+      "name": "通用 AI",
+      "description": "通用营销顾问（兜底能力）。",
+      "taskTypes": [
+        "other"
+      ],
+      "assetType": "null",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    },
+    {
+      "id": "product",
+      "name": "产品营销",
+      "description": "新品推广 / 卖点提炼 / 上市传播 / 竞品对比话术。",
+      "taskTypes": [
+        "product"
+      ],
+      "assetType": "product_material",
+      "status": "ready",
+      "supported": [
+        "manufacturer"
+      ]
+    },
+    {
+      "id": "kol",
+      "name": "医生KOL",
+      "description": "医生 / KOL 筛选、合作模式、Brief 与效果评估。",
+      "taskTypes": [
+        "kol"
+      ],
+      "assetType": "doctor_material",
+      "status": "ready",
+      "supported": [
+        "manufacturer"
+      ]
+    },
+    {
+      "id": "channel",
+      "name": "渠道招商",
+      "description": "经销商画像 / 招商政策 / 触达话术 / 跟进 SOP。",
+      "taskTypes": [
+        "channel"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "manufacturer"
+      ]
+    },
+    {
+      "id": "academic",
+      "name": "学术教育",
+      "description": "课程设计 / 学术传播矩阵 / 合规要点 / 转化路径。",
+      "taskTypes": [
+        "academic"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "manufacturer"
+      ]
+    },
+    {
+      "id": "exhibition",
+      "name": "展会活动",
+      "description": "展前 / 展中 / 展后全案、预算三档、风险预案。",
+      "taskTypes": [
+        "exhibition"
+      ],
+      "assetType": "event_material",
+      "status": "ready",
+      "supported": [
+        "manufacturer"
+      ]
+    },
+    {
+      "id": "patient_acquisition",
+      "name": "患者获客",
+      "description": "渠道矩阵 / 选题库 / 转化路径 / 预算与 ROI 口径。",
+      "taskTypes": [
+        "patient_acquisition"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "clinic"
+      ]
+    },
+    {
+      "id": "doctor_ip",
+      "name": "医生IP",
+      "description": "人设定位 / 内容栏目 / 30 条选题 / 涨粉与合规。",
+      "taskTypes": [
+        "doctor_ip"
+      ],
+      "assetType": "doctor_material",
+      "status": "ready",
+      "supported": [
+        "clinic"
+      ]
+    },
+    {
+      "id": "private_domain",
+      "name": "私域运营",
+      "description": "企微 / 社群 SOP / 复购转介绍 / 内容日历与指标。",
+      "taskTypes": [
+        "private_domain"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "clinic"
+      ]
+    },
+    {
+      "id": "local_marketing",
+      "name": "同城营销",
+      "description": "本地生活平台 / 门店线上基建 / 团单设计 / 口碑运营。",
+      "taskTypes": [
+        "local_marketing"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "clinic"
+      ]
+    },
+    {
+      "id": "competitor",
+      "name": "竞品对比",
+      "description": "竞品名单对比 / 差异定位 / 机会点 / 监测建议。",
+      "taskTypes": [
+        "competitor"
+      ],
+      "assetType": "document",
+      "status": "ready",
+      "supported": [
+        "manufacturer",
+        "clinic"
+      ]
+    }
+  ],
+  "mapping": {
+    "content": "AK",
+    "geo": "OK",
+    "activity": "TK",
+    "media": "RK",
+    "crisis": "PK",
+    "research": "vM",
+    "analysis": "bM",
+    "chat": "xM",
+    "product": "wM",
+    "competitor": "AM"
+  },
+  "texts": {
+    "AK": "请作为新媒体内容专家完成该任务：输出符合品牌调性的文案/脚本/内容，结构清晰、可直接发布或交付设计。",
+    "OK": "请围绕 GEO（生成式引擎优化）策略完成该任务：结合企业/项目上下文，输出关键词策略、内容结构建议与可落地执行方案。",
+    "TK": "请作为资深活动策划完成该任务：输出活动主题、Slogan、核心创意、流程、物料、预算、风险预案与 KPI，可实际落地，避免「领导讲话+抽奖」俗套。",
+    "RK": "请围绕媒体传播完成该任务：分析目标人群，输出媒体分类、推荐媒体、投放建议与传播物料。",
+    "PK": "请作为公关危机专家完成该任务：输出发现的问题、风险等级、来源、处置建议与回复话术，不得编造舆情事实。",
+    "vM": "请作为营销研究员完成该任务：结合上下文输出有据可查的调研分析，信息不足时明确说明，不得编造数据。",
+    "bM": "请作为数据分析师完成该任务：输出结构化分析结论与可执行建议，区分事实与推测。",
+    "xM": "请以专业营销运营顾问的身份完成该任务，输出可直接使用的完整结果。",
+    "wM": "请作为口腔医疗器械 / 耗材产品营销专家完成该任务，输出可直接交付的产品营销包（Markdown）：\n1. 核心卖点：3-5 条，每条写清「卖点 → 给客户的临床/经营价值 → 可验证的证据或话术」；\n2. 目标客户画像：门诊需求方 / 采购 / 临床医生 / 经销商，各自的决策点、痛点与 objections；\n3. 上市传播节奏：预热 → 上市 → 放量三阶段，每阶段写渠道、内容形式、关键动作；\n4. 竞品对比话术：我方 vs 竞品，只对比上下文里已有的信息；\n5. 一页纸产品简介（可直接发给客户）。\n硬约束：参数、价格、认证、临床数据若上下文未提供，一律写「待补充」，严禁编造。",
+    "AM": "请作为口腔行业竞争情报分析师完成该任务，输出「我方 vs 竞品」对比分析报告（Markdown）：\n1. 对比总览表：按维度逐行对比（品牌定位 / 主推产品或项目 / 价格带 / 渠道模式 / 内容阵地 / 声量表现 / 核心卖点 / 目标客户）；\n2. 逐家竞品画像：定位、主要打法、强项、弱点、可打的点；\n3. 我方差距与机会点：至少 3 条可执行建议，每条写「依据 → 动作 → 预期效果」；\n4. 差异化定位建议：一句话差异化 + 支撑理由；\n5. 持续监测建议：跟踪哪些指标、从哪些平台、什么频率。\n硬约束：竞品的价格、销量、份额、门店数等数字，若上下文未提供，一律写「未获取到，需人工补充或联网核实」，严禁编造。"
+  },
+  "ek": {
+    "offline": "【形式：线下】请按「现场可落地」的颗粒度设计：\n1. 场地：明确分区（签到区 / 主会场 / 互动体验区 / 产品/洽谈区 / 媒体区 / 后台）与人员动线，说明每区功能与设计重点。\n2. 现场执行 SOP：细化到「时间｜环节｜具体内容｜负责人｜所需物料｜注意事项」，至少包含签到、开场、核心内容、互动、展示、合影/离场、会后跟进。\n3. 现场岗位：主持人 / 摄影摄像 / 灯光 / 音响 / 舞美 / 安保 / 接待 / 嘉宾管理 / 后勤 / 医疗应急，每个岗位一段职责。\n4. 物料清单：物料名｜数量｜用途｜制作时间｜负责人｜预估费用，遵循「策划建议比例，非实际报价」口径。\n5. 风险预案：至少覆盖嘉宾缺席 / 设备故障 / 停电 / 网络 / 天气 / 拥堵 / 受伤 / 超时 / 物料缺失 / 舆情，每条含「预防措施 + 现场处理 + 责任人」。\n6. 不得设计任何自动邀约、自动群发、自动投放等自动化动作（第一版不做自动化）。",
+    "online": "【形式：线上】请按「可追踪、可互动」的颗粒度设计：\n1. 平台与推流：明确主平台与推流/分发方式，区分曝光目标、参与目标、转化目标，不唯观看人数。\n2. 开播前 / 中 / 后：分别设计预热（预告+预约）、进行（实时互动+评论区运营）、收尾（精彩回顾+数据海报+UGC+线索跟进）。\n3. 互动机制：互动玩法、分享/裂变机制、奖励机制、留资机制，避免「直播+讲话+抽奖」传统模式。\n4. 预约与提醒：预约入口、开播前提醒、未到场召回，给出具体工具与负责人。\n5. 数据追踪：曝光量 / 观看 / 互动 / 分享 / 新增 / 留资（仅允许当前主体口径）分别定义口径，不得混用他主体指标。\n6. 不得设计自动投放、自动成交等自动化动作（第一版不做自动化）。"
+  },
+  "templateLabels": {
+    "academic_conference": "学术会议",
+    "case_sharing": "案例分享",
+    "city_event": "城市活动",
+    "community_event": "社区义诊",
+    "distributor_meeting": "经销商会议",
+    "doctor_personal_salon": "医生个人沙龙",
+    "doctor_salon": "医生沙龙",
+    "educational_event": "科普活动",
+    "exhibition": "展会",
+    "implant_day": "种植日",
+    "industry_forum": "行业论坛",
+    "kol_closed_meeting": "KOL 闭门会",
+    "merchant_salon": "商家沙龙",
+    "merchant_training": "商家培训",
+    "new_product_launch": "新品发布会",
+    "opening_event": "开业活动",
+    "oral_health_lecture": "口腔健康讲座",
+    "orthodontic_day": "正畸日",
+    "partner_event": "合作伙伴活动",
+    "patient_qa": "患者答疑会",
+    "patient_salon": "患者沙龙",
+    "pediatric_event": "儿牙活动",
+    "peer_exchange": "同行交流",
+    "platform_launch": "平台发布会",
+    "product_training": "产品培训",
+    "professional_live": "专业直播",
+    "referral_event": "转介绍活动"
+  },
+  "intel": {
+    "questions": [
+      {
+        "key": "q1",
+        "title": "你的同行到底有谁？",
+        "perCompany": false,
+        "running": "正在联网找同行…"
+      },
+      {
+        "key": "q2",
+        "title": "他们各自卖什么、什么价位？",
+        "perCompany": true,
+        "running": "正在逐家联网查他们的产品和价位…"
+      },
+      {
+        "key": "q3",
+        "title": "他们最近在做什么？",
+        "perCompany": true,
+        "running": "正在逐家联网翻他们的近期动作…"
+      },
+      {
+        "key": "q4",
+        "title": "我们的空子在哪？",
+        "perCompany": false,
+        "running": "正在总结我们能钻的空子…"
+      }
+    ],
+    "report": "请作为口腔行业竞争情报分析师完成该任务，输出「我方 vs 竞品」对比分析报告（Markdown）：\n1. 对比总览表：按维度逐行对比（品牌定位 / 主推产品或项目 / 价格带 / 渠道模式 / 内容阵地 / 声量表现 / 核心卖点 / 目标客户）；\n2. 逐家竞品画像：定位、主要打法、强项、弱点、可打的点；\n3. 我方差距与机会点：至少 3 条可执行建议，每条写「依据 → 动作 → 预期效果」；\n4. 差异化定位建议：一句话差异化 + 支撑理由；\n5. 持续监测建议：跟踪哪些指标、从哪些平台、什么频率。\n硬约束：竞品的价格、销量、份额、门店数等数字，若上下文未提供，一律写「未获取到，需人工补充或联网核实」，严禁编造。"
+  }
+}

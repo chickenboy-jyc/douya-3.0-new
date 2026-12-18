@@ -1,0 +1,1521 @@
+/* dsb-theme.css —— 豆芽 DS-Bot 皮肤（2026-12-15）
+   目标：把豆芽的整套视觉语言换成 DS-Bot（DeepSeek Harness desktop 的 ds-bot 插件）那一套。
+   来源：ds-bot/client.js 的 SHELL_CSS 设计 token（--bt-*）。
+   做法：① 定义 --bt- 变量（浅/深）；② 覆盖豆芽自己的变量（--bg-xxx、--text、--accent、--c-、--loc-r16- 等）指向 --bt-；
+        ③ 关键组件级覆盖（气泡、标题栏、输入栏、侧栏卡、按钮、滚动条）。
+   注意：注释内不得出现「星号+斜杠」组合（会提前闭合注释，已踩过坑）。
+   加载顺序：index-BkZ8-fDq.css → dsb-patch.css → 本文件（后者赢）。 */
+
+/* ═══════════ 1. DS-Bot token ═══════════ */
+:root,
+html[data-theme="light"] {
+  --bt-ink: #1f1e1d;
+  --bt-ink-2: rgba(31, 30, 29, .64);
+  --bt-ink-3: rgba(31, 30, 29, .40);
+  --bt-bubble: #f0eee6;
+  --bt-sidebar: #f2f0e9;
+  --bt-main: #faf9f5;
+  --bt-line: rgba(31, 30, 29, .09);
+  --bt-line-2: rgba(31, 30, 29, .16);
+  --bt-line-weak: rgba(31, 30, 29, .10);
+  --bt-hover: rgba(31, 30, 29, .055);
+  --bt-active: rgba(31, 30, 29, .10);
+  --bt-card: #ffffff;
+  --bt-accent: #d97757;
+  --bt-green: #00c972;
+  --bt-star: #ff9800;
+  --bt-user: #efebe0;
+  --bt-user-ink: #1f1e1d;
+  --bt-tag-bg: rgba(31, 30, 29, .06);
+  --bt-tag-ink: rgba(31, 30, 29, .58);
+  --bt-danger: #e02135;
+  --bt-warn: #8a5a00;
+  --bt-glass-bg: color-mix(in srgb, var(--bt-main) 78%, transparent);
+  --bt-glass-shadow: 0 8px 28px -6px rgba(0, 0, 0, .08), 0 2px 6px -1px rgba(0, 0, 0, .04), inset 0 1px 0 rgba(255, 255, 255, .82);
+  --bt-island-shadow: 0 22px 54px -16px rgba(15, 23, 42, .15), 0 6px 20px -6px rgba(15, 23, 42, .07), 0 0 0 .5px rgba(15, 23, 42, .08), inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(15, 23, 42, .04);
+  --bt-card-shadow: 0 1px 2px rgba(20, 20, 20, .03), inset 0 1px 0 rgba(255, 255, 255, .65);
+  --bt-accent-soft: color-mix(in srgb, var(--bt-accent) 14%, transparent);
+  --bt-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --bt-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --bt-ink: #f5f4ef;
+  --bt-ink-2: rgba(245, 244, 239, .64);
+  --bt-ink-3: rgba(245, 244, 239, .40);
+  --bt-bubble: #30302e;
+  --bt-sidebar: #1f1e1d;
+  --bt-main: #262624;
+  --bt-line: rgba(245, 244, 239, .09);
+  --bt-line-2: rgba(245, 244, 239, .16);
+  --bt-line-weak: rgba(245, 244, 239, .10);
+  --bt-hover: rgba(245, 244, 239, .07);
+  --bt-active: rgba(245, 244, 239, .12);
+  --bt-card: #30302e;
+  --bt-accent: #d97757;
+  --bt-green: #00c972;
+  --bt-star: #ff9800;
+  --bt-user: #3a3a37;
+  --bt-user-ink: #f5f4ef;
+  --bt-tag-bg: rgba(245, 244, 239, .08);
+  --bt-tag-ink: rgba(245, 244, 239, .64);
+  --bt-danger: #ff6b72;
+  --bt-warn: #e3a33a;
+  --bt-glass-bg: color-mix(in srgb, var(--bt-main) 74%, transparent);
+  --bt-glass-shadow: 0 12px 32px -6px rgba(0, 0, 0, .42), 0 2px 8px -1px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .12);
+  --bt-island-shadow: 0 26px 64px -14px rgba(0, 0, 0, .6), 0 8px 24px -6px rgba(0, 0, 0, .4), 0 0 0 .5px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .1);
+  --bt-card-shadow: 0 1px 2px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --bt-accent-soft: color-mix(in srgb, var(--bt-accent) 22%, transparent);
+  --bt-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --bt-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ═══════════ 2. 豆芽变量重定向 ═══════════ */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --font: var(--bt-font);
+  --mono: var(--bt-mono);
+
+  --bg-window: var(--bt-main);
+  --bg-sidebar: var(--bt-sidebar);
+  --bg-panel: var(--bt-card);
+  --bg-elevated: var(--bt-bubble);
+  --bg-bubble-user: var(--bt-user);
+  --bg-bubble-assistant: var(--bt-bubble);
+
+  --border: var(--bt-line);
+  --border-strong: var(--bt-line-2);
+
+  --text: var(--bt-ink);
+  --text-dim: var(--bt-ink-2);
+  --text-faint: var(--bt-ink-3);
+
+  --accent: var(--bt-accent);
+  --green: var(--bt-green);
+  --yellow: var(--bt-star);
+  --red: var(--bt-danger);
+
+  /* r16 设计系统（首页 / 侧栏 / 模型切换） */
+  --loc-r16-surface2: var(--bt-hover);
+  --loc-r16-text: var(--bt-ink);
+  --loc-r16-text2: var(--bt-ink-2);
+  --loc-r16-text2a: var(--bt-ink-3);
+  --loc-r16-hover: var(--bt-hover);
+  --loc-r16-hovera: var(--bt-active);
+  --loc-r16-border: var(--bt-line);
+  --loc-r16-bordera: var(--bt-line);
+  --loc-r16-borderb: var(--bt-line);
+  --loc-r16-borderc: var(--bt-line);
+  --loc-r16-brand: var(--bt-accent);
+  --loc-r16-brandDeep: var(--bt-accent);
+  --loc-r16-brandDeepa: var(--bt-accent);
+  --loc-r16-brandDark: var(--bt-accent);
+  --loc-r16-brandTint: var(--bt-accent-soft);
+  --loc-r16-alphaGlass86: color-mix(in srgb, var(--bt-card) 86%, transparent);
+  --loc-r16-alphaGlass92: color-mix(in srgb, var(--bt-card) 92%, transparent);
+  --loc-r16-danger: var(--bt-danger);
+  --loc-r16-dangera: var(--bt-danger);
+  --loc-r16-dangerb: var(--bt-danger);
+  --loc-r16-alphaBrand10: color-mix(in srgb, var(--bt-accent) 10%, transparent);
+  --loc-r16-alphaBrand12: color-mix(in srgb, var(--bt-accent) 12%, transparent);
+  --loc-r16-alphaBrand14: color-mix(in srgb, var(--bt-accent) 14%, transparent);
+  --loc-r16-alphaBrand18: color-mix(in srgb, var(--bt-accent) 18%, transparent);
+  --loc-r16-alphaBrand22: color-mix(in srgb, var(--bt-accent) 22%, transparent);
+  --loc-r16-alphaBrand35: color-mix(in srgb, var(--bt-accent) 35%, transparent);
+  --loc-r16-alphaBrand40: color-mix(in srgb, var(--bt-accent) 40%, transparent);
+  --loc-r16-alphaBrand40a: color-mix(in srgb, var(--bt-accent) 40%, transparent);
+  --loc-r16-alphaBrand45: color-mix(in srgb, var(--bt-accent) 45%, transparent);
+  --loc-r16-alphaBrand50: color-mix(in srgb, var(--bt-accent) 50%, transparent);
+  --loc-r16-alphaBrand55: color-mix(in srgb, var(--bt-accent) 55%, transparent);
+
+  /* r15 / brand 两组 */
+  --r15-green: var(--bt-accent);
+  --r15-green-deep: color-mix(in srgb, var(--bt-accent) 82%, #000);
+  --r15-green-dark: color-mix(in srgb, var(--bt-accent) 68%, #000);
+  --r15-green-tint: var(--bt-accent-soft);
+  --r15-line: var(--bt-line);
+  --r15-text: var(--bt-ink);
+  --r15-text-2: var(--bt-ink-2);
+  --r15-muted: var(--bt-ink-3);
+  --brand-tint: var(--bt-accent-soft);
+  --brand-tint-2: color-mix(in srgb, var(--bt-accent) 20%, transparent);
+  --brand-wash: color-mix(in srgb, var(--bt-accent) 6%, transparent);
+  --brand-line: color-mix(in srgb, var(--bt-accent) 32%, transparent);
+  --brand-fill: var(--bt-accent);
+  --brand-ink: var(--bt-accent);
+}
+
+/* c-* 那套（组件 / 弹层 / 表单） */
+:root,
+[data-theme="light"] {
+  --c-bg-window: var(--bt-main);
+  --c-bg-app: var(--bt-main);
+  --c-surface: var(--bt-card);
+  --c-surface-2: var(--bt-bubble);
+  --c-surface-hover: var(--bt-hover);
+  --c-glass: color-mix(in srgb, var(--bt-card) 78%, transparent);
+  --c-glass-2: color-mix(in srgb, var(--bt-card) 92%, transparent);
+  --c-text: var(--bt-ink);
+  --c-text-2: var(--bt-ink-2);
+  --c-text-3: var(--bt-ink-3);
+  --c-on-brand: #ffffff;
+  --c-border: var(--bt-line);
+  --c-border-strong: var(--bt-line-2);
+  --c-shadow-color: rgba(0, 0, 0, .07);
+  --c-shadow-color-strong: rgba(0, 0, 0, .14);
+  --c-brand: var(--bt-accent);
+  --c-brand-deep: color-mix(in srgb, var(--bt-accent) 80%, #000);
+  --c-brand-dark: color-mix(in srgb, var(--bt-accent) 66%, #000);
+  --c-brand-ink: color-mix(in srgb, var(--bt-accent) 78%, #000);
+  --c-brand-tint: var(--bt-accent-soft);
+  --c-brand-tint-strong: color-mix(in srgb, var(--bt-accent) 20%, transparent);
+  --c-brand-wash: color-mix(in srgb, var(--bt-accent) 6%, transparent);
+  --c-brand-line: color-mix(in srgb, var(--bt-accent) 32%, transparent);
+  --c-success: #0a9a5b;
+  --c-success-tint: #e6faf0;
+  --c-warn: #b26a00;
+  --c-warn-tint: #fff3e0;
+  --c-danger: var(--bt-danger);
+  --c-danger-tint: #fdecee;
+  --c-focus-ring: color-mix(in srgb, var(--bt-accent) 45%, transparent);
+  --green-ink: #0a9a5b;
+  --warn-ink: #b26a00;
+}
+
+[data-theme="dark"] {
+  --c-bg-window: var(--bt-main);
+  --c-bg-app: var(--bt-main);
+  --c-surface: var(--bt-card);
+  --c-surface-2: var(--bt-bubble);
+  --c-surface-hover: #3a3a37;
+  --c-glass: color-mix(in srgb, var(--bt-main) 74%, transparent);
+  --c-glass-2: color-mix(in srgb, var(--bt-card) 92%, transparent);
+  --c-text: var(--bt-ink);
+  --c-text-2: var(--bt-ink-2);
+  --c-text-3: var(--bt-ink-3);
+  --c-on-brand: #ffffff;
+  --c-border: var(--bt-line);
+  --c-border-strong: var(--bt-line-2);
+  --c-shadow-color: rgba(0, 0, 0, .4);
+  --c-shadow-color-strong: rgba(0, 0, 0, .6);
+  --c-brand: var(--bt-accent);
+  --c-brand-deep: color-mix(in srgb, var(--bt-accent) 78%, #fff);
+  --c-brand-dark: color-mix(in srgb, var(--bt-accent) 70%, #fff);
+  --c-brand-ink: color-mix(in srgb, var(--bt-accent) 55%, #fff);
+  --c-brand-tint: color-mix(in srgb, var(--bt-accent) 18%, #262624);
+  --c-brand-tint-strong: color-mix(in srgb, var(--bt-accent) 24%, #262624);
+  --c-brand-wash: color-mix(in srgb, var(--bt-accent) 8%, #262624);
+  --c-brand-line: color-mix(in srgb, var(--bt-accent) 34%, #262624);
+  --c-success: var(--bt-green);
+  --c-success-tint: rgba(0, 201, 114, .16);
+  --c-warn: var(--bt-star);
+  --c-warn-tint: rgba(255, 152, 0, .16);
+  --c-danger: var(--bt-danger);
+  --c-danger-tint: rgba(255, 107, 114, .16);
+  --c-focus-ring: color-mix(in srgb, var(--bt-accent) 50%, transparent);
+  --green-ink: var(--bt-green);
+  --warn-ink: var(--bt-star);
+}
+
+/* ═══════════ 3. 组件级覆盖 ═══════════ */
+
+/* 3.1 窗口 / 顶栏：玻璃 + 细线 */
+.app { background: var(--bt-main); color: var(--bt-ink); }
+.titlebar {
+  background: var(--bt-glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--bt-line);
+}
+.win-btn { color: var(--bt-ink-2); border-radius: 9px; }
+.win-btn:hover { background: var(--bt-hover); color: var(--bt-ink); }
+
+/* 3.2 侧栏：DS-Bot 的 #f7f7f7 平铺，条目 hover 用灰罩、激活用 accent 软底 */
+.sidebar {
+  background: var(--bt-sidebar);
+  border-right: 1px solid var(--bt-line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.module-card {
+  background: transparent;
+  border-radius: 10px;
+  color: var(--bt-ink-2);
+}
+.module-card:hover { background: var(--bt-hover); color: var(--bt-ink); transform: none; }
+.module-card.active {
+  background: var(--bt-accent-soft);
+  border-color: transparent;
+  color: var(--bt-accent);
+  font-weight: 600;
+}
+.sidebar-title { color: var(--bt-ink-2); }
+.session-item { border-radius: 10px; }
+.session-item:hover { background: var(--bt-hover); }
+.session-item.active { background: var(--bt-accent-soft); }
+.session-item.active .session-name { color: var(--bt-accent); }
+.tc-item { border-radius: 10px; }
+
+/* 3.3 模式切换：白胶囊 + 主色高亮 */
+.scope-switch {
+  background: var(--bt-hover);
+  border: 1px solid transparent;
+}
+.scope-switch-btn { color: var(--bt-ink-2); }
+.scope-switch-btn:hover { color: var(--bt-ink); }
+.scope-switch-btn.on {
+  background: var(--bt-card);
+  color: var(--bt-accent);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, .08), 0 6px 16px -6px rgba(20, 20, 20, .16);
+}
+
+/* 3.4 气泡：用户纯黑底白字（DS-Bot 的 --bt-user #070707），助手 #eee 灰 */
+.msg-bubble { border-radius: 18px; font-size: 13.5px; line-height: 1.66; }
+.msg.user .msg-bubble { background: var(--bt-user); color: var(--bt-user-ink); }
+html[data-theme="light"] .msg.user .msg-bubble { color: var(--bt-user-ink); }
+html[data-theme="dark"] .msg.user .msg-bubble { color: var(--bt-user-ink); }
+.msg.assistant .msg-bubble { background: var(--bt-bubble); color: var(--bt-ink); }
+html[data-theme="light"] .msg.assistant .msg-bubble { background: var(--bt-bubble); color: var(--bt-ink); }
+html[data-theme="dark"] .msg.assistant .msg-bubble { background: var(--bt-bubble); color: var(--bt-ink); }
+
+/* 3.5 工具调用组 / 通知：中性灰底，不再一片绿 */
+.msg-tool-group { background: var(--bt-tag-bg); border: 1px solid var(--bt-line); color: var(--bt-ink-2); border-radius: 12px; }
+.msg-tool-group.done { color: var(--c-success); border-color: var(--bt-line); }
+.msg-tool-group.running { color: var(--c-warn); border-color: var(--bt-line); }
+.msg-notice { color: var(--bt-ink-3); }
+
+/* 3.6 输入栏：玻璃浮起 */
+.inputbar {
+  background: var(--bt-glass-bg);
+  border-top: 1px solid var(--bt-line);
+  gap: 8px;
+  padding: 10px 14px;
+}
+.inputbar textarea {
+  border-radius: 16px !important;
+  background: var(--bt-card) !important;
+  border: 1px solid var(--bt-line-2) !important;
+}
+.inputbar textarea:focus { border-color: var(--bt-accent) !important; }
+.attach-btn {
+  background: transparent;
+  border: 1px solid var(--bt-line);
+  border-radius: 12px;
+  color: var(--bt-ink-2);
+}
+.attach-btn:hover { background: var(--bt-hover); color: var(--bt-ink); }
+.dw-composer textarea { border-radius: 16px !important; }
+
+/* 3.7 按钮：圆角 + Claude 橙主色（antd 默认 #1677ff，这里统一成 --bt-accent） */
+.ant-btn { border-radius: 10px; }
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
+  background: var(--bt-accent);
+  border-color: var(--bt-accent);
+}
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover {
+  background: #c86449;
+  border-color: #c86449;
+}
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):active {
+  background: #b85a40;
+  border-color: #b85a40;
+}
+.ant-btn-default { border-radius: 10px; }
+
+/* 3.8 卡片 / 弹层：DS-Bot 的 island 阴影 */
+.ant-modal-content, .ant-drawer-content { border-radius: 16px; box-shadow: var(--bt-island-shadow); }
+.ant-card { border-radius: 14px; box-shadow: var(--bt-card-shadow); }
+
+/* 3.9 滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--bt-line-2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--bt-ink-3); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 3.10 补丁元素跟随主题（P 头像 / 状态条 / 浏览器）——DS-Bot 蓝紫 */
+#dsb-bot .dsb-avatar {
+  background: linear-gradient(135deg, #e08a6c 0%, #d97757 100%);
+  box-shadow: 0 4px 14px -2px rgba(217, 119, 87, .42), inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+#dsb-bot .dsb-status { color: var(--bt-ink-3); background: var(--bt-tag-bg); }
+
+
+
+/* ═══════════════════════════════════════════════════════════
+   4. 助手回复正文排版（2026-12-15 第十批）——不挤、耐看、关键词着色
+   加载顺序最后，优先级覆盖 index CSS 与 dsb-patch.css
+   ═══════════════════════════════════════════════════════════ */
+
+/* 4.1 容器：放宽列宽 + 增大内边距 */
+.msg-asst-col { max-width: 86%; }
+.msg.assistant .msg-bubble {
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 1.78;
+}
+
+/* 4.2 段落与列表：加大呼吸感 */
+.msg.assistant .msg-bubble > :first-child { margin-top: 0; }
+.msg.assistant .msg-bubble > :last-child { margin-bottom: 0 !important; }
+.msg.assistant .msg-bubble p { margin: 0 0 11px; line-height: 1.78; }
+.msg.assistant .msg-bubble ul,
+.msg.assistant .msg-bubble ol { margin: 9px 0 11px; padding-left: 22px; }
+.msg.assistant .msg-bubble li { margin: 5px 0; line-height: 1.76; }
+.msg.assistant .msg-bubble li::marker { color: var(--bt-ink-3); }
+.msg.assistant .msg-bubble li > p { margin: 0; }
+.msg.assistant .msg-bubble li > ul,
+.msg.assistant .msg-bubble li > ol { margin: 4px 0; }
+
+/* 4.3 标题层级 */
+.msg.assistant .msg-bubble h1,
+.msg.assistant .msg-bubble h2,
+.msg.assistant .msg-bubble h3,
+.msg.assistant .msg-bubble h4 { color: var(--bt-ink); line-height: 1.42; font-weight: 700; letter-spacing: -0.01em; }
+.msg.assistant .msg-bubble h1 { font-size: 17px; margin: 20px 0 10px; }
+.msg.assistant .msg-bubble h2 { font-size: 15.5px; margin: 18px 0 9px; padding-bottom: 6px; border-bottom: 1px solid var(--bt-line); }
+.msg.assistant .msg-bubble h3 { font-size: 14.5px; margin: 15px 0 7px; }
+.msg.assistant .msg-bubble h4 { font-size: 14px; margin: 13px 0 6px; color: var(--bt-ink-2); }
+
+/* 4.4 关键词：加粗 + 换色（Claude 橙强调） */
+.msg.assistant .msg-bubble strong,
+.msg.assistant .msg-bubble b { font-weight: 700; color: var(--bt-accent); }
+.msg.assistant .msg-bubble code strong { color: inherit; }
+
+/* 4.5 引用块 */
+.msg.assistant .msg-bubble blockquote {
+  margin: 12px 0; padding: 9px 14px;
+  border-left: 3px solid var(--bt-accent); border-radius: 0 10px 10px 0;
+  background: var(--bt-accent-soft); color: var(--bt-ink-2);
+}
+.msg.assistant .msg-bubble blockquote p:last-child { margin-bottom: 0; }
+
+/* 4.6 行内代码与代码块 */
+.msg.assistant .msg-bubble code {
+  font-family: var(--bt-mono); font-size: 12.5px;
+  background: var(--bt-tag-bg); color: var(--bt-ink);
+  padding: 1.5px 6px; border-radius: 6px;
+}
+.msg.assistant .msg-bubble pre {
+  margin: 12px 0; padding: 12px 14px; border-radius: 12px;
+  background: var(--bt-main); border: 1px solid var(--bt-line);
+  overflow-x: auto; line-height: 1.6;
+}
+.msg.assistant .msg-bubble pre code { background: transparent; padding: 0; font-size: 12.5px; color: var(--bt-ink); }
+
+/* 4.7 链接 / 分割线 / 表格 */
+.msg.assistant .msg-bubble a { color: var(--bt-accent); text-decoration: underline; text-underline-offset: 2px; }
+.msg.assistant .msg-bubble hr { margin: 18px 0; border: none; border-top: 1px solid var(--bt-line-2); }
+.msg.assistant .msg-bubble table { margin: 12px 0; border-collapse: collapse; font-size: 13px; }
+.msg.assistant .msg-bubble th,
+.msg.assistant .msg-bubble td { padding: 8px 12px; border: 1px solid var(--bt-line); text-align: left; vertical-align: top; }
+.msg.assistant .msg-bubble th { background: var(--bt-tag-bg); color: var(--bt-ink); font-weight: 600; }
+.msg.assistant .msg-bubble tr:nth-child(even) td { background: color-mix(in srgb, var(--bt-tag-bg) 50%, transparent); }
+
+
+/* ═══════════════════════════════════════════════════════════
+   5. Claude 风：登录页覆盖（2026-12-15 第十四批）
+   —— 视频/遮罩/声音胶囊已从 JSX 删掉；这里把残留的蓝绿渐变底与蓝色按钮压成暖米白 + 橙棕
+   ═══════════════════════════════════════════════════════════ */
+.login-overlay,
+html[data-theme="light"] .login-overlay,
+html[data-theme="dark"] .login-overlay {
+  background: var(--bt-main);
+}
+.login-card,
+html[data-theme="light"] .login-card,
+html[data-theme="dark"] .login-card {
+  background: var(--bt-card);
+  border: 1px solid var(--bt-line);
+  border-radius: 18px;
+  box-shadow: 0 22px 56px -24px rgba(31, 30, 29, .22), 0 2px 6px rgba(31, 30, 29, .04);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.login-card,
+html[data-theme="light"] .login-card,
+html[data-theme="dark"] .login-card {
+  /* new19: 登录卡再收一圈 —— 只有账号 / 密码 / 官网，不需要那么大 */
+  width: 320px;
+  padding: 24px 22px 20px;
+  border-radius: 16px;
+}
+.login-logo-img { width: 40px; height: 40px; border-radius: 11px; margin: 0 auto 6px; }
+.login-title { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.login-sub { font-size: 12px; margin: 3px 0 14px; }
+.login-input {
+  border-radius: 10px;
+  background: var(--bt-main);
+  border-color: var(--bt-line-2);
+}
+.login-input:focus,
+html[data-theme="light"] .login-input:focus,
+html[data-theme="dark"] .login-input:focus {
+  border-color: var(--bt-accent);
+  box-shadow: 0 0 0 3px var(--bt-accent-soft);
+  background: var(--bt-card);
+}
+.login-btn,
+html[data-theme="light"] .login-btn,
+html[data-theme="dark"] .login-btn {
+  background: var(--bt-accent);
+  color: #ffffff;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.login-btn:hover,
+html[data-theme="light"] .login-btn:hover,
+html[data-theme="dark"] .login-btn:hover { background: #c86449; }
+.login-home-link {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--bt-ink-3);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .15s;
+}
+.login-home-link:hover { color: var(--bt-accent); }
+.login-license-card {
+  background: var(--bt-card);
+  border: 1px solid var(--bt-line);
+  border-radius: 16px;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 顶栏 / 引导 卡片也统一到奶油底 */
+.titlebar { background: color-mix(in srgb, var(--bt-main) 82%, transparent); }
+
+/* new19: 登录输入框 / 按钮紧凑一档 */
+.login-field { margin-bottom: 9px; }
+.login-input { padding: 9px 12px; font-size: 13.5px; border-radius: 9px; }
+.login-btn { padding: 9px 0; font-size: 14px; border-radius: 9px; margin-top: 4px; }
+
+
+/* ═══════════════════════════════════════════════════════════
+   6. new20：登录页只留中间那张卡（去掉整屏深色底）+ DOUYA 3.0 顶栏标
+   ═══════════════════════════════════════════════════════════ */
+.login-overlay,
+html[data-theme="light"] .login-overlay,
+html[data-theme="dark"] .login-overlay {
+  background:
+    radial-gradient(900px 460px at 50% -6%, rgba(217, 119, 87, .08), transparent 62%),
+    #f7f5f0;
+}
+.login-card,
+html[data-theme="light"] .login-card,
+html[data-theme="dark"] .login-card {
+  background: #fffdf9;
+  border: 1px solid rgba(31, 30, 29, .08);
+  box-shadow: 0 18px 44px -22px rgba(60, 40, 20, .3), 0 2px 6px rgba(60, 40, 20, .05);
+  color: #1f1e1d;
+}
+.login-title { color: #1f1e1d; letter-spacing: .06em; font-weight: 750; font-size: 16px; }
+.login-sub { color: #7a766e; }
+.login-input,
+html[data-theme="light"] .login-input,
+html[data-theme="dark"] .login-input {
+  background: #fff;
+  color: #1f1e1d;
+  border-color: rgba(31, 30, 29, .14);
+}
+.login-input:focus,
+html[data-theme="light"] .login-input:focus,
+html[data-theme="dark"] .login-input:focus {
+  background: #fff;
+  border-color: var(--bt-accent);
+  box-shadow: 0 0 0 3px var(--bt-accent-soft);
+}
+.login-home-link { color: #8a8680; }
+.login-err { color: #c0392b; }
+/* logo 位让给 3D 小宠物（JS 会插 .dsb-login-pet 并隐藏原图） */
+.login-card .login-logo-img { display: none; }
+
+/* 顶栏：DOUYA 3.0 品牌标 */
+.titlebar-title { letter-spacing: .07em; font-weight: 750; font-size: 12.5px; }
+.titlebar-logo {
+  width: 13px; height: 13px; border-radius: 5px;
+  background: linear-gradient(135deg, #ffc08f 0%, #e8815f 52%, #c65f3f 100%);
+  box-shadow: 0 0 0 2px rgba(217, 119, 87, .16), inset 0 1px 0 rgba(255, 255, 255, .5);
+  vertical-align: -1.5px;
+  margin-right: 8px;
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   7. new21：SPACE · 星空宇宙主题（取代 Claude 暖色）
+   - 深空底 + 半透明玻璃面板（星空 canvas #dsb-sky 从底层透出来）
+   - 主色：星舰青 #38d0ff → 星云紫 #7c7bff；绿色统一换成星青 #4ce0ff（不要青绿/草绿，会撞媒体页旧配色）
+   - 登录页：一张玻璃卡片飘在星空上（窗口本身收到 460×640，见 dsb:winMode）
+   ═══════════════════════════════════════════════════════════ */
+html[data-theme="dark"] {
+  --bt-ink: #e9f1ff;
+  --bt-ink-2: rgba(233, 241, 255, .68);
+  --bt-ink-3: rgba(233, 241, 255, .42);
+  --bt-bubble: rgba(17, 26, 48, .72);
+  --bt-sidebar: rgba(5, 9, 20, .62);
+  --bt-main: rgba(6, 10, 22, .26);
+  --bt-line: rgba(130, 170, 255, .16);
+  --bt-line-2: rgba(130, 170, 255, .28);
+  --bt-line-weak: rgba(130, 170, 255, .12);
+  --bt-hover: rgba(120, 180, 255, .10);
+  --bt-active: rgba(120, 180, 255, .17);
+  --bt-card: rgba(14, 22, 44, .74);
+  --bt-accent: #38d0ff;
+  --bt-green: #4ce0ff;
+  --bt-star: #ffd166;
+  --bt-user: rgba(38, 74, 146, .80);
+  --bt-user-ink: #eaf3ff;
+  --bt-tag-bg: rgba(120, 180, 255, .12);
+  --bt-tag-ink: rgba(233, 241, 255, .66);
+  --bt-danger: #ff6b72;
+  --bt-warn: #ffc857;
+  --bt-glass-bg: rgba(8, 13, 28, .62);
+  --bt-glass-shadow: 0 8px 28px -6px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(160, 200, 255, .12);
+  --bt-island-shadow: 0 24px 64px -16px rgba(0, 0, 0, .75), 0 0 0 .5px rgba(120, 170, 255, .16), inset 0 1px 0 rgba(160, 200, 255, .10);
+  --bt-card-shadow: 0 1px 0 rgba(160, 200, 255, .05), inset 0 1px 0 rgba(160, 200, 255, .06);
+  --bt-accent-soft: rgba(56, 208, 255, .14);
+}
+
+/* 7.1 深空底：html/body 纯深空色；星空 canvas 固定最底层；.app 抬一层且透明 */
+html, body { background: #050816 !important; }
+#dsb-sky { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+.app { position: relative; z-index: 1; background: transparent !important; }
+
+/* 7.2 顶栏 / 侧栏：玻璃 */
+.titlebar {
+  background: linear-gradient(180deg, rgba(10, 16, 34, .86), rgba(8, 13, 28, .62));
+  border-bottom: 1px solid rgba(120, 170, 255, .14);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.titlebar-title { color: #dff2ff; }
+.titlebar-btn { color: rgba(220, 235, 255, .62); }
+.titlebar-btn:hover, .titlebar-btn.on { color: #7fe6ff; }
+.titlebar-user { color: rgba(220, 235, 255, .55); }
+.titlebar-logo {
+  background: radial-gradient(circle at 32% 28%, #d6f7ff 0%, #67d2ff 34%, #5b7bf0 66%, #2a2f86 100%) !important;
+  box-shadow: 0 0 10px rgba(80, 200, 255, .65), 0 0 0 2px rgba(90, 170, 255, .18) !important;
+  border-radius: 50% !important;
+}
+/* 原 .sidebar（模块卡那列，正常已隐藏）与 #dsb-side 统一玻璃 */
+#dsb-side {
+  background: linear-gradient(180deg, rgba(8, 13, 28, .74), rgba(5, 9, 20, .58)) !important;
+  border-right: 1px solid rgba(120, 170, 255, .14) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.sidebar { background: rgba(8, 13, 28, .7); border-right: 1px solid rgba(120, 170, 255, .14); }
+
+/* 7.3 气泡：助手深蓝玻璃、用户蓝紫渐变 */
+.msg.assistant .msg-bubble,
+html[data-theme="light"] .msg.assistant .msg-bubble,
+html[data-theme="dark"] .msg.assistant .msg-bubble {
+  background: rgba(16, 26, 50, .72);
+  border: 1px solid rgba(120, 170, 255, .14);
+  color: #e9f1ff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.msg.user .msg-bubble,
+html[data-theme="light"] .msg.user .msg-bubble,
+html[data-theme="dark"] .msg.user .msg-bubble {
+  background: linear-gradient(135deg, rgba(46, 110, 214, .85), rgba(110, 92, 240, .85));
+  color: #f2f8ff;
+  border: 1px solid rgba(150, 210, 255, .25);
+}
+.msg.assistant .msg-bubble strong, .msg.assistant .msg-bubble b { color: #7fe6ff; }
+.msg.assistant .msg-bubble a { color: #7fe6ff; }
+.msg.assistant .msg-bubble blockquote { border-left-color: #38d0ff; background: rgba(56, 208, 255, .08); }
+
+/* 7.4 主按钮 / 输入栏 / 卡片：星舰青渐变 */
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
+  background: linear-gradient(135deg, #38d0ff 0%, #6f8cff 60%, #8b7bff 100%) !important;
+  border-color: transparent !important;
+  color: #04101f !important;
+  font-weight: 650;
+  box-shadow: 0 6px 18px -8px rgba(70, 170, 255, .8);
+}
+.ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover {
+  background: linear-gradient(135deg, #5cdcff 0%, #8aa0ff 60%, #a394ff 100%) !important;
+  border-color: transparent !important;
+}
+.inputbar {
+  background: rgba(8, 13, 28, .55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(120, 170, 255, .14);
+}
+.inputbar textarea { background: rgba(10, 16, 34, .82) !important; border-color: rgba(120, 170, 255, .22) !important; color: #e9f1ff !important; }
+.inputbar textarea:focus { border-color: #38d0ff !important; box-shadow: 0 0 0 3px rgba(56, 208, 255, .16) !important; }
+.attach-btn { background: rgba(120, 180, 255, .08); border-color: rgba(120, 170, 255, .2); color: #cfe4ff; }
+.attach-btn:hover { background: rgba(120, 180, 255, .16); color: #fff; }
+.ant-modal-content, .ant-drawer-content {
+  background: linear-gradient(180deg, rgba(14, 22, 44, .95), rgba(9, 14, 30, .95)) !important;
+  border: 1px solid rgba(120, 170, 255, .18);
+  color: #e9f1ff;
+}
+.ant-modal-header { background: transparent !important; }
+.ant-modal-title { color: #e9f1ff !important; }
+.ant-card { background: rgba(14, 22, 44, .7); border-color: rgba(120, 170, 255, .16); }
+
+/* 7.5 登录页：玻璃卡片飘在星空上 */
+.login-overlay,
+html[data-theme="light"] .login-overlay,
+html[data-theme="dark"] .login-overlay {
+  background: transparent !important;
+}
+.login-card,
+html[data-theme="light"] .login-card,
+html[data-theme="dark"] .login-card {
+  background: rgba(11, 18, 36, .80) !important;
+  border: 1px solid rgba(130, 180, 255, .24) !important;
+  box-shadow: 0 26px 70px -24px rgba(0, 0, 0, .85), 0 0 0 1px rgba(120, 170, 255, .08), inset 0 1px 0 rgba(180, 220, 255, .12) !important;
+  color: #e9f1ff !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.login-title { color: #eaf3ff !important; text-shadow: 0 0 18px rgba(90, 190, 255, .45); }
+.login-sub { color: rgba(233, 241, 255, .55) !important; }
+.login-input,
+html[data-theme="light"] .login-input,
+html[data-theme="dark"] .login-input {
+  background: rgba(6, 11, 24, .78) !important;
+  color: #e9f1ff !important;
+  border-color: rgba(130, 170, 255, .24) !important;
+}
+.login-input:focus,
+html[data-theme="light"] .login-input:focus,
+html[data-theme="dark"] .login-input:focus {
+  background: rgba(8, 14, 30, .9) !important;
+  border-color: #38d0ff !important;
+  box-shadow: 0 0 0 3px rgba(56, 208, 255, .18) !important;
+}
+.login-btn,
+html[data-theme="light"] .login-btn,
+html[data-theme="dark"] .login-btn {
+  background: linear-gradient(135deg, #38d0ff, #7c7bff) !important;
+  color: #04101f !important;
+  font-weight: 700;
+  box-shadow: 0 8px 22px -10px rgba(80, 170, 255, .9);
+}
+.login-btn:hover,
+html[data-theme="light"] .login-btn:hover,
+html[data-theme="dark"] .login-btn:hover { filter: brightness(1.08); background: linear-gradient(135deg, #5cdcff, #9a97ff) !important; }
+.login-home-link { color: rgba(233, 241, 255, .45) !important; }
+.login-home-link:hover { color: #7fe6ff; }
+.login-err { color: #ff8b91 !important; }
+
+/* 7.6 滚动条 / 焦点 */
+::-webkit-scrollbar-thumb { background: rgba(120, 170, 255, .28); }
+::-webkit-scrollbar-thumb:hover { background: rgba(120, 170, 255, .46); }
+
+/* 7.7 绿色 token 全家（index CSS 的 --loc-* 等）→ 青蓝（自动生成） */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+/* 自动生成：index CSS 里 158 个绿色系 token → 青蓝（星空主题不保留绿色） */
+  --loc-dp-bg-1: #1881b0;
+  --loc-dp-bg-4: #171d2e;
+  --loc-ops-bg-2: #1881b0;
+  --loc-ops-bg-8: #202637;
+  --loc-ops-line-2: rgba(31, 52, 108, 0.28);
+  --loc-ops-shadow-1: rgba(31, 52, 108, 0.4);
+  --loc-ops-shadow-2: rgba(31, 52, 108, 0.35);
+  --loc-ops-ink-4: #191f30;
+  --loc-ops-bg-10: #181d2d;
+  --loc-it-brandDeep: #1a637f;
+  --loc-it-brandDeepa: #1c6b8a;
+  --loc-it-brandDeepb: #2c3d6c;
+  --loc-asst-line-3: rgba(110, 192, 223, 0.55);
+  --loc-asst-line-4: #9fd4e8;
+  --loc-asst-bg-1: rgba(110, 192, 223, 0.12);
+  --loc-asst-shadow-1: rgba(110, 192, 223, 0.52);
+  --loc-asst-line-5: rgba(110, 192, 223, 0.55);
+  --loc-asst-bg-2: rgba(110, 192, 223, 0.06);
+  --loc-asst-bg-4: rgba(43, 60, 108, 0.1);
+  --loc-asst-line-6: rgba(43, 60, 108, 0.28);
+  --loc-asst-bg-5: rgba(43, 60, 108, 0.18);
+  --loc-bip-line-1: #212738;
+  --loc-bip-ink-1: #9fd4e8;
+  --loc-bip-ink-7: #3988a8;
+  --loc-iac-alphaBrand12: rgba(47, 138, 175, 0.12);
+  --loc-iac-brandDeep: #1f346c;
+  --loc-iac-brandDeepa: #2c3d6c;
+  --loc-iac-brandLine: #2c344a;
+  --loc-iac-shadowSofta: rgba(34, 40, 56, 0.04);
+  --loc-iac-shadowSoftb: rgba(34, 40, 56, 0.06);
+  --loc-iac-shadowSoftc: rgba(34, 40, 56, 0.1);
+  --loc-r16c-alphaBrand16: rgba(43, 60, 108, 0.16);
+  --loc-r16c-alphaBrand22: rgba(43, 60, 108, 0.22);
+  --loc-r16c-alphaBrand30: rgba(43, 60, 108, 0.3);
+  --loc-r16c-alphaBrand45: rgba(43, 60, 108, 0.45);
+  --loc-r16c-brandInk: #161a26;
+  --loc-chat-line-2: #81c8e3;
+  --loc-chat-line-3: rgba(110, 192, 223, 0.55);
+  --loc-chat-line-4: rgba(110, 192, 223, 0.52);
+  --loc-chat-bg-1: rgba(110, 192, 223, 0.12);
+  --loc-ent-ink-3: #1d294a;
+  --loc-ent-bg-1: #101933;
+  --loc-ent-line-1: #1a284e;
+  --loc-ent-ink-4: #253970;
+  --loc-ent-line-4: #1b9dc3;
+  --loc-ent-bg-4: #111a34;
+  --loc-wiz-bg-1: rgba(110, 192, 223, 0.21);
+  --loc-wiz-line-1: #81c8e3;
+  --loc-wiz-bg-5: rgba(110, 192, 223, 0.18);
+  --loc-wiz-ink-1: #0b6a8e;
+  --loc-wiz-line-2: rgba(110, 192, 223, 0.55);
+  --loc-wiz-bg-6: rgba(110, 192, 223, 0.15);
+  --loc-wiz-shadow-2: rgba(110, 192, 223, 0.24);
+  --loc-wiz-bg-7: rgba(110, 192, 223, 0.12);
+  --loc-wiz-bg-8: rgba(110, 192, 223, 0.09);
+  --loc-wiz-line-4: rgba(110, 192, 223, 0.52);
+  --loc-wiz-bg-10: rgba(110, 192, 223, 0.06);
+  --loc-slim-line-2: #21293f;
+  --loc-slim-bg-2: #141a2d;
+  --loc-slim-ink-3: #181d2c;
+  --loc-slim-ink-4: #9fd4e8;
+  --loc-slim-ink-5: #3988a8;
+  --loc-brain-bg-1: #81c8e3;
+  --loc-brain-ink-1: #0c1225;
+  --loc-brain-shadow-1: rgba(110, 192, 223, 0.33);
+  --loc-brain-bg-2: #3fb0da;
+  --loc-brain-line-1: #0b6a8e;
+  --loc-brain-bg-3: #9fd4e8;
+  --loc-brain-shadow-3: rgba(43, 60, 108, 0.22);
+  --loc-brain-line-3: rgba(43, 60, 108, 0.45);
+  --loc-brain-bg-4: rgba(110, 192, 223, 0.21);
+  --loc-brain-bg-5: rgba(110, 192, 223, 0.15);
+  --loc-brain-bg-6: rgba(110, 192, 223, 0.27);
+  --loc-brain-line-5: #252e48;
+  --loc-brain-bg-7: #171e30;
+  --loc-brain-line-6: #2e3854;
+  --loc-media-ink-1: #9fd4e8;
+  --loc-media-bg-1: rgba(110, 192, 223, 0.15);
+  --loc-media-line-2: rgba(110, 192, 223, 0.42);
+  --loc-media-bg-2: rgba(110, 192, 223, 0.24);
+  --loc-diag-line-7: rgba(110, 192, 223, 0.55);
+  --loc-diag-line-8: rgba(110, 192, 223, 0.52);
+  --loc-diag-ink-5: #9fd4e8;
+  --loc-diag-bg-7: rgba(110, 192, 223, 0.18);
+  --loc-diag-bg-8: rgba(110, 192, 223, 0.09);
+  --loc-dir-line-1: rgba(110, 192, 223, 0.42);
+  --loc-dir-bg-1: rgba(110, 192, 223, 0.15);
+  --loc-dir-bg-2: rgba(110, 192, 223, 0.06);
+  --loc-dir-ink-2: #1b789b;
+  --loc-dir-bg-3: #81c8e3;
+  --loc-dir-bg-4: #2b93b9;
+  --loc-dir-shadow-1: rgba(110, 192, 223, 0.21);
+  --loc-dir-bg-5: #131d39;
+  --loc-dir-line-3: #1f2c4e;
+  --loc-dir-bg-7: #141a2d;
+  --loc-dir-line-5: #1f273e;
+  --loc-dir-ink-3: #9fd4e8;
+  --loc-ocp-line-1: #212738;
+  --loc-ocp-ink-4: #9fd4e8;
+  --loc-ocp-line-4: #28314a;
+  --loc-ocp-bg-2: rgba(110, 192, 223, 0.15);
+  --loc-ocp-line-8: #81c8e3;
+  --loc-learn-ink-2: #9fd4e8;
+  --loc-learn-line-2: #212738;
+  --loc-learn-bg-5: rgba(110, 192, 223, 0.21);
+  --loc-learn-line-3: #252c3e;
+  --loc-learn-bg-6: #151c2e;
+  --loc-learn-line-4: #2c3349;
+  --loc-learn-bg-7: rgba(110, 192, 223, 0.15);
+  --loc-learn-bg-8: rgba(110, 192, 223, 0.33);
+  --loc-learn-line-5: #7caec1;
+  --loc-ldet-ink-1: #9fd4e8;
+  --loc-ldet-ink-2: #223057;
+  --loc-ldet-bg-1: rgba(110, 192, 223, 0.12);
+  --loc-mm-shadow-1: rgba(34, 40, 56, 0.04);
+  --loc-mm-bg-1: rgba(39, 50, 81, 0.16);
+  --loc-mm-line-1: #252e48;
+  --loc-mm-line-2: #252b3d;
+  --loc-mm-line-3: #272d40;
+  --loc-mm-bg-3: #232a3b;
+  --loc-mm-line-4: #242a3c;
+  --loc-mm-bg-4: rgba(47, 138, 175, 0.14);
+  --loc-mm-shadow-2: rgba(47, 138, 175, 0.12);
+  --loc-mm-shadow-3: rgba(34, 40, 56, 0.14);
+  --loc-mm-bg-5: #161c2d;
+  --loc-mm-shadow-4: rgba(39, 50, 81, 0.14);
+  --loc-mm-line-5: #232b41;
+  --loc-mm-bg-11: rgba(23, 28, 42, 0.22);
+  --loc-mm-shadow-5: rgba(23, 28, 42, 0.18);
+  --c-on-brand: #131721;
+  --c-brand-tint-strong: #1f2534;
+  --c-brand-line: #2c344a;
+  --c-success: #1f6b8a;
+  --c-success-tint: rgba(77, 167, 204, 0.16);
+  --brand-tint-2: #1f2534;
+  --brand-line: #2c344a;
+  --brand-fill: #1f346c;
+  --brand-ink: #182751;
+  --r15-green-deep: #1e6e8e;
+  --r15-green-dark: #26386b;
+  --loc-r14-alphaBrand06: rgba(31, 52, 108, 0.06);
+  --loc-r14-alphaBrand15: rgba(47, 138, 175, 0.15);
+  --loc-r14-alphaBrand28: rgba(47, 138, 175, 0.28);
+  --loc-r14-alphaBrand38: rgba(31, 52, 108, 0.38);
+  --loc-r14-brandDark: #2c344a;
+  --loc-r14-brandDeep: #1881b0;
+  --loc-r14-brandDeepa: #2c3d6c;
+  --loc-r14-brandDeepb: #3b5e6d;
+  --loc-r14-brandTinta: #dcecf2;
+  --loc-r14-brandTintStrong: #1f2534;
+  --loc-r16-alphaBrand40: rgba(47, 138, 175, 0.4);
+  --loc-r16-alphaBrand50: rgba(47, 138, 175, 0.5);
+  --loc-r16-brandDark: #1b2950;
+  --loc-r16-brandDeep: #243563;
+  --loc-hist-ink-2: #9fd4e8;
+  --loc-hist-bg-2: rgba(110, 192, 223, 0.21);
+  --loc-hist-line-1: rgba(110, 192, 223, 0.55);
+  --loc-hist-bg-5: #349fc7;
+  --loc-hist-bg-8: rgba(52, 159, 199, 0.12);
+  --loc-hist-line-2: rgba(110, 192, 223, 0.45);
+  --loc-hist-bg-13: rgba(110, 192, 223, 0.15);
+  --loc-hist-ink-7: #0b6a8e;
+  --loc-hist-bg-14: rgba(110, 192, 223, 0.39);
+  --loc-hist-line-3: rgba(110, 192, 223, 0.55);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   8. new24 · 浅色模式 = 火星主题 → new26 火星夜面 → new29 重做：火星昼面 · 雾紫星轨（真·浅色）
+   - 规则：浅色 = 雾紫白底（#F7F8FD / #FFFFFF 卡片 / 墨色 #1C1B33），不再是深空「假浅色」
+   - 主色：深靛蓝紫 #4338CA（白底 7.9:1，过 AAA）；#4F46E5 只做 hover / 小面积；（旧 #6C78F5 在浅底 3.9:1 不够用）
+   - 珊瑚红 #D94F58 只做火星点缀（小面积，不铺底）；绿 #0E7A6B / 琥珀 #B45309 / 红 #C42B3A 都是浅底可读版本
+   - 深色 = 星空（§7 原样不改）；浅色背景由 #dsb-sky 画（dsb-patch.js drawMars：极浅雾紫天空 + 淡星轨 + 远山 + 探测车）
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 8.1 火星昼面令牌 */
+html[data-theme="light"] {
+  --bt-ink: #1C1B33;
+  --bt-ink-2: rgba(28, 27, 51, .66);
+  --bt-ink-3: rgba(28, 27, 51, .56);
+  --bt-bubble: #FFFFFF;
+  --bt-sidebar: rgba(244, 245, 252, .92);
+  --bt-main: rgba(247, 248, 253, .80);
+  --bt-line: rgba(67, 56, 202, .12);
+  --bt-line-2: rgba(67, 56, 202, .22);
+  --bt-line-weak: rgba(67, 56, 202, .08);
+  --bt-hover: rgba(67, 56, 202, .06);
+  --bt-active: rgba(67, 56, 202, .11);
+  --bt-card: #FFFFFF;
+  --bt-accent: #4338CA;
+  --bt-green: #0E7A6B;
+  --bt-star: #B45309;
+  --bt-user: #4F46E5;
+  --bt-user-ink: #FFFFFF;
+  --bt-tag-bg: rgba(67, 56, 202, .07);
+  --bt-tag-ink: rgba(28, 27, 51, .60);
+  --bt-danger: #C42B3A;
+  --bt-warn: #B45309;
+  --bt-glass-bg: rgba(255, 255, 255, .82);
+  --bt-glass-shadow: 0 8px 28px -6px rgba(28, 27, 51, .10), 0 2px 6px -1px rgba(28, 27, 51, .05), inset 0 1px 0 #fff;
+  --bt-island-shadow: 0 22px 54px -16px rgba(28, 27, 51, .18), 0 6px 20px -6px rgba(28, 27, 51, .07), 0 0 0 .5px rgba(67, 56, 202, .10), inset 0 1px 0 #fff;
+  --bt-card-shadow: 0 1px 2px rgba(28, 27, 51, .04), inset 0 1px 0 #fff;
+  --bt-accent-soft: rgba(67, 56, 202, .09);
+}
+/* §2 + c-* 映射重放（同 §8 旧版结构；把「为深色背景调亮」的派生色改成「为浅色背景压深」） */
+html[data-theme="light"] {
+  --font: var(--bt-font);
+  --mono: var(--bt-mono);
+
+  --bg-window: var(--bt-main);
+  --bg-sidebar: var(--bt-sidebar);
+  --bg-panel: var(--bt-card);
+  --bg-elevated: var(--bt-bubble);
+  --bg-bubble-user: var(--bt-user);
+  --bg-bubble-assistant: var(--bt-bubble);
+
+  --border: var(--bt-line);
+  --border-strong: var(--bt-line-2);
+
+  --text: var(--bt-ink);
+  --text-dim: var(--bt-ink-2);
+  --text-faint: var(--bt-ink-3);
+
+  --accent: var(--bt-accent);
+  --green: var(--bt-green);
+  --yellow: var(--bt-star);
+  --red: var(--bt-danger);
+
+  /* r16 设计系统（首页 / 侧栏 / 模型切换） */
+  --loc-r16-surface2: var(--bt-hover);
+  --loc-r16-text: var(--bt-ink);
+  --loc-r16-text2: var(--bt-ink-2);
+  --loc-r16-text2a: var(--bt-ink-3);
+  --loc-r16-hover: var(--bt-hover);
+  --loc-r16-hovera: var(--bt-active);
+  --loc-r16-border: var(--bt-line);
+  --loc-r16-bordera: var(--bt-line);
+  --loc-r16-borderb: var(--bt-line);
+  --loc-r16-borderc: var(--bt-line);
+  --loc-r16-brand: var(--bt-accent);
+  --loc-r16-brandDeep: var(--bt-accent);
+  --loc-r16-brandDeepa: var(--bt-accent);
+  --loc-r16-brandDark: var(--bt-accent);
+  --loc-r16-brandTint: var(--bt-accent-soft);
+  --loc-r16-alphaGlass86: color-mix(in srgb, var(--bt-card) 86%, transparent);
+  --loc-r16-alphaGlass92: color-mix(in srgb, var(--bt-card) 92%, transparent);
+  --loc-r16-danger: var(--bt-danger);
+  --loc-r16-dangera: var(--bt-danger);
+  --loc-r16-dangerb: var(--bt-danger);
+  --loc-r16-alphaBrand10: color-mix(in srgb, var(--bt-accent) 10%, transparent);
+  --loc-r16-alphaBrand12: color-mix(in srgb, var(--bt-accent) 12%, transparent);
+  --loc-r16-alphaBrand14: color-mix(in srgb, var(--bt-accent) 14%, transparent);
+  --loc-r16-alphaBrand18: color-mix(in srgb, var(--bt-accent) 18%, transparent);
+  --loc-r16-alphaBrand22: color-mix(in srgb, var(--bt-accent) 22%, transparent);
+  --loc-r16-alphaBrand35: color-mix(in srgb, var(--bt-accent) 35%, transparent);
+  --loc-r16-alphaBrand40: color-mix(in srgb, var(--bt-accent) 40%, transparent);
+  --loc-r16-alphaBrand40a: color-mix(in srgb, var(--bt-accent) 40%, transparent);
+  --loc-r16-alphaBrand45: color-mix(in srgb, var(--bt-accent) 45%, transparent);
+  --loc-r16-alphaBrand50: color-mix(in srgb, var(--bt-accent) 50%, transparent);
+  --loc-r16-alphaBrand55: color-mix(in srgb, var(--bt-accent) 55%, transparent);
+
+  /* r15 / brand 两组 */
+  --r15-green: var(--bt-accent);
+  --r15-green-deep: color-mix(in srgb, var(--bt-accent) 82%, #000);
+  --r15-green-dark: color-mix(in srgb, var(--bt-accent) 68%, #000);
+  --r15-green-tint: var(--bt-accent-soft);
+  --r15-line: var(--bt-line);
+  --r15-text: var(--bt-ink);
+  --r15-text-2: var(--bt-ink-2);
+  --r15-muted: var(--bt-ink-3);
+  --brand-tint: var(--bt-accent-soft);
+  --brand-tint-2: color-mix(in srgb, var(--bt-accent) 20%, transparent);
+  --brand-wash: color-mix(in srgb, var(--bt-accent) 6%, transparent);
+  --brand-line: color-mix(in srgb, var(--bt-accent) 32%, transparent);
+  --brand-fill: var(--bt-accent);
+  --brand-ink: var(--bt-accent);
+}
+html[data-theme="light"] {
+  --c-bg-window: var(--bt-main);
+  --c-bg-app: var(--bt-main);
+  --c-surface: var(--bt-card);
+  --c-surface-2: var(--bt-bubble);
+  --c-surface-hover: var(--bt-hover);
+  --c-glass: color-mix(in srgb, var(--bt-card) 78%, transparent);
+  --c-glass-2: color-mix(in srgb, var(--bt-card) 92%, transparent);
+  --c-text: var(--bt-ink);
+  --c-text-2: var(--bt-ink-2);
+  --c-text-3: var(--bt-ink-3);
+  --c-on-brand: #ffffff;
+  --c-border: var(--bt-line);
+  --c-border-strong: var(--bt-line-2);
+  --c-shadow-color: rgba(28, 27, 51, .16);
+  --c-shadow-color-strong: rgba(28, 27, 51, .28);
+  --c-brand: var(--bt-accent);
+  --c-brand-deep: color-mix(in srgb, var(--bt-accent) 78%, #000);
+  --c-brand-dark: color-mix(in srgb, var(--bt-accent) 68%, #000);
+  --c-brand-ink: color-mix(in srgb, var(--bt-accent) 86%, #000);
+  --c-brand-tint: var(--bt-accent-soft);
+  --c-brand-tint-strong: color-mix(in srgb, var(--bt-accent) 18%, transparent);
+  --c-brand-wash: color-mix(in srgb, var(--bt-accent) 6%, transparent);
+  --c-brand-line: color-mix(in srgb, var(--bt-accent) 30%, transparent);
+  --c-success: var(--bt-green);
+  --c-success-tint: rgba(14, 122, 107, .10);
+  --c-warn: var(--bt-star);
+  --c-warn-tint: rgba(180, 83, 9, .10);
+  --c-danger: var(--bt-danger);
+  --c-danger-tint: rgba(196, 43, 58, .09);
+  --c-focus-ring: color-mix(in srgb, var(--bt-accent) 40%, transparent);
+  --green-ink: var(--bt-green);
+  --warn-ink: var(--bt-star);
+}
+
+/* 8.2 火星昼面底：极浅雾紫兜底；canvas（极浅天空）盖在上面透出来 */
+html[data-theme="light"],
+html[data-theme="light"] body { background: #F3F4FB !important; }
+html[data-theme="light"] .app { background: var(--bt-main) !important; }
+
+/* 8.3 顶栏 / 侧栏：白玻璃 */
+html[data-theme="light"] .titlebar {
+  background: rgba(255, 255, 255, .86) !important;
+  border-bottom: 1px solid rgba(67, 56, 202, .10) !important;
+}
+html[data-theme="light"] .titlebar-title { color: #1C1B33; }
+html[data-theme="light"] .titlebar-btn { color: rgba(28, 27, 51, .56); }
+html[data-theme="light"] .titlebar-btn:hover,
+html[data-theme="light"] .titlebar-btn.on { color: #4338CA; }
+html[data-theme="light"] .titlebar-user { color: rgba(28, 27, 51, .50); }
+html[data-theme="light"] #dsb-side {
+  background: linear-gradient(180deg, rgba(252, 252, 255, .94), rgba(243, 244, 252, .90)) !important;
+  border-right: 1px solid rgba(67, 56, 202, .10) !important;
+}
+html[data-theme="light"] .sidebar { background: rgba(246, 247, 253, .92); border-right-color: rgba(67, 56, 202, .10); }
+
+/* 8.4 气泡：助手白卡墨字；用户靛蓝渐变白字 */
+html[data-theme="light"] .msg.assistant .msg-bubble {
+  background: #FFFFFF;
+  border: 1px solid rgba(67, 56, 202, .10);
+  color: #1C1B33;
+  box-shadow: 0 1px 2px rgba(28, 27, 51, .04), inset 0 1px 0 #fff;
+}
+html[data-theme="light"] .msg.user .msg-bubble {
+  background: linear-gradient(135deg, #5B54E8 0%, #4338CA 60%, #5442C8 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(67, 56, 202, .24);
+}
+html[data-theme="light"] .msg.assistant .msg-bubble strong,
+html[data-theme="light"] .msg.assistant .msg-bubble b { color: #3730A3; }
+html[data-theme="light"] .msg.assistant .msg-bubble a { color: #4338CA; }
+html[data-theme="light"] .msg.assistant .msg-bubble blockquote { border-left-color: #4338CA; background: rgba(67, 56, 202, .06); }
+
+/* 8.5 主按钮 / 输入栏 / 弹层：靛蓝主色 + 白卡 */
+html[data-theme="light"] .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
+  background: linear-gradient(135deg, #5B54E8 0%, #4338CA 55%, #523FC0 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -8px rgba(67, 56, 202, .55);
+}
+html[data-theme="light"] .ant-btn-primary:not(.ant-btn-dangerous):not(.ant-btn-background-ghost):not(:disabled):hover {
+  background: linear-gradient(135deg, #6C66F0 0%, #4F46E5 55%, #6249D6 100%) !important;
+}
+html[data-theme="light"] .inputbar {
+  background: rgba(255, 255, 255, .74);
+  border-top: 1px solid rgba(67, 56, 202, .10);
+}
+html[data-theme="light"] .inputbar textarea {
+  background: #FFFFFF !important;
+  border-color: rgba(67, 56, 202, .18) !important;
+  color: #1C1B33 !important;
+}
+html[data-theme="light"] .inputbar textarea:focus {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, .14) !important;
+}
+html[data-theme="light"] .attach-btn { background: rgba(67, 56, 202, .05); border-color: rgba(67, 56, 202, .16); color: rgba(28, 27, 51, .62); }
+html[data-theme="light"] .attach-btn:hover { background: rgba(67, 56, 202, .10); color: #1C1B33; }
+html[data-theme="light"] .ant-modal-content,
+html[data-theme="light"] .ant-drawer-content {
+  background: linear-gradient(180deg, #FFFFFF, #FAFAFF) !important;
+  border: 1px solid rgba(67, 56, 202, .14);
+  color: #1C1B33;
+}
+html[data-theme="light"] .ant-modal-header { background: transparent !important; }
+html[data-theme="light"] .ant-modal-title { color: #1C1B33 !important; }
+html[data-theme="light"] .ant-card { background: #FFFFFF; border-color: rgba(67, 56, 202, .12); }
+
+/* 8.6 登录页：白玻璃卡飘在火星昼面上 */
+html[data-theme="light"] .login-card {
+  background: rgba(255, 255, 255, .88) !important;
+  border: 1px solid rgba(67, 56, 202, .16) !important;
+  box-shadow: 0 26px 70px -24px rgba(28, 27, 51, .28), 0 0 0 1px rgba(67, 56, 202, .06), inset 0 1px 0 #fff !important;
+  color: #1C1B33 !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html[data-theme="light"] .login-title { color: #1C1B33 !important; text-shadow: none; }
+html[data-theme="light"] .login-sub { color: rgba(28, 27, 51, .56) !important; }
+html[data-theme="light"] .login-input {
+  background: #FFFFFF !important;
+  color: #1C1B33 !important;
+  border-color: rgba(67, 56, 202, .20) !important;
+}
+html[data-theme="light"] .login-input:focus {
+  background: #FFFFFF !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, .14) !important;
+}
+html[data-theme="light"] .login-btn {
+  background: linear-gradient(135deg, #5B54E8 0%, #4338CA 55%, #523FC0 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 22px -10px rgba(67, 56, 202, .6);
+}
+html[data-theme="light"] .login-btn:hover { filter: brightness(1.06); background: linear-gradient(135deg, #6C66F0 0%, #4F46E5 55%, #6249D6 100%) !important; }
+html[data-theme="light"] .login-home-link { color: rgba(28, 27, 51, .52) !important; }
+html[data-theme="light"] .login-home-link:hover { color: #4338CA; }
+html[data-theme="light"] .login-err { color: #C42B3A !important; }
+
+/* 8.7 滚动条 */
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(67, 56, 202, .20); }
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(67, 56, 202, .34); }
+
+/* 8.8 协议弹窗（协议行 / 勾选框布局在 dsb-patch.css · new26 块；颜色走 --bt-* 令牌，随主题；原文照搬，不改动深色） */
+.dsb-legal-modal { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center; background: rgba(4, 5, 20, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dsb-legal-box { width: min(620px, 86vw); max-height: 74vh; display: flex; flex-direction: column; background: var(--bt-card, #0f133a); color: var(--bt-ink, #E9E7FB); border: 1px solid var(--bt-line-2, rgba(124, 136, 255, .30)); border-radius: 16px; box-shadow: var(--bt-island-shadow, 0 24px 64px -16px rgba(0, 0, 0, .75)); overflow: hidden; }
+.dsb-legal-hd { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; border-bottom: 1px solid var(--bt-line, rgba(124, 136, 255, .16)); }
+.dsb-legal-hd b { font-size: 15px; font-weight: 600; }
+.dsb-legal-x { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--bt-ink-2, rgba(233, 231, 251, .70)); font-size: 18px; line-height: 1; cursor: pointer; }
+.dsb-legal-x:hover { background: var(--bt-hover, rgba(120, 132, 255, .10)); color: var(--bt-ink, #E9E7FB); }
+.dsb-legal-bd { padding: 6px 20px 18px; overflow: auto; font-size: 12.5px; line-height: 1.85; color: var(--bt-ink-2, rgba(233, 231, 251, .70)); white-space: pre-wrap; }
+.dsb-legal-bd strong { color: var(--bt-ink, #E9E7FB); }
+
+/* 8.9 任务完成小弹窗（右下角）—— 原文照搬（走 --bt-* 令牌） */
+#dsb-done { position: fixed; right: 22px; bottom: 96px; z-index: 2147481900; display: flex; align-items: center; gap: 10px; max-width: 320px; padding: 11px 14px 11px 12px; border-radius: 12px; background: var(--bt-card, #0f133a); color: var(--bt-ink, #E9E7FB); border: 1px solid var(--bt-line-2, rgba(124, 136, 255, .30)); box-shadow: var(--bt-island-shadow, 0 24px 64px -16px rgba(0,0,0,.7)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .22s ease, transform .22s ease; }
+#dsb-done.is-on { opacity: 1; transform: translateY(0); pointer-events: auto; }
+#dsb-done .dsb-done-ic { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bt-green, #56d8c0) 18%, transparent); color: var(--bt-green, #56d8c0); }
+#dsb-done .dsb-done-tx { min-width: 0; }
+#dsb-done .dsb-done-tx b { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
+#dsb-done .dsb-done-tx span { display: block; font-size: 11.5px; line-height: 1.45; color: var(--bt-ink-2, rgba(233, 231, 251, .70)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 8.10 new26 · 双主题统一：品牌标 / 侧栏徽标 / 头像光圈 —— 「霓虹轨道火星萌眼守护者」图标（两套主题共用） */
+.titlebar-logo,
+html[data-theme="light"] .titlebar-logo,
+html[data-theme="dark"] .titlebar-logo {
+  background: url("./dsb-guardian-128.png") center / cover no-repeat !important;
+  box-shadow: 0 0 10px rgba(108, 120, 245, .55), 0 0 0 2px rgba(108, 120, 245, .22) !important;
+  border-radius: 50% !important;
+}
+.dsb-side-name i,
+html[data-theme="light"] .dsb-side-name i,
+html[data-theme="dark"] .dsb-side-name i {
+  background: linear-gradient(135deg, #7C88FF 0%, #5558E0 100%) !important;
+  box-shadow: 0 0 10px rgba(108, 120, 245, .45);
+}
+#dsb-bot .dsb-avatar,
+html[data-theme="light"] #dsb-bot .dsb-avatar,
+html[data-theme="dark"] #dsb-bot .dsb-avatar {
+  box-shadow: 0 3px 14px rgba(60, 70, 210, .40);
+}
+/* 浅色下机器人胶囊头像改靛蓝渐变（旧的暖橙渐变在雾紫白底上发脏） */
+html[data-theme="light"] #dsb-bot .dsb-avatar { background: linear-gradient(135deg, #6C66F0 0%, #4338CA 100%); }
+
+/* 8.11 new28 可读性修正 → new29 改为浅色版
+   (1) 设置弹窗：卡片 #F7F8FD + 墨字（旧版是白卡撞浅字，这里按浅色定稿）
+   (2) 媒体报价页：选择器白底 + 墨字 + 占位符可达标
+   (3) 长 markdown 气泡：白底墨字；代码块用浅灰紫底深靛字 */
+
+/* (1) 设置弹窗 */
+html[data-theme="light"] .ant-modal-content .settings-board-item {
+  background: #F7F8FD !important;
+  border-color: rgba(67, 56, 202, .12) !important;
+  color: #1C1B33 !important;
+}
+html[data-theme="light"] .ant-modal-content .settings-board-item:hover {
+  background: #EEF0FB !important;
+  border-color: rgba(67, 56, 202, .28) !important;
+}
+html[data-theme="light"] .ant-modal-content .settings-board-name { color: #1C1B33 !important; }
+html[data-theme="light"] .ant-modal-content .settings-board-desc { color: rgba(28, 27, 51, .62) !important; }
+html[data-theme="light"] .ant-modal-content .settings-board-arrow { color: rgba(28, 27, 51, .48) !important; }
+html[data-theme="light"] .ant-modal-content .settings-board-icon { color: #4338CA !important; }
+html[data-theme="light"] .ant-modal-close { color: rgba(28, 27, 51, .56) !important; }
+html[data-theme="light"] .ant-modal-close:hover { color: #1C1B33 !important; background: rgba(67, 56, 202, .08) !important; }
+html[data-theme="light"] .ant-modal-content .ant-btn-default {
+  background: #FFFFFF !important;
+  border-color: rgba(67, 56, 202, .20) !important;
+  color: #1C1B33 !important;
+}
+html[data-theme="light"] .ant-modal-content .ant-btn-default:hover {
+  border-color: #4F46E5 !important;
+  color: #3730A3 !important;
+}
+html[data-theme="light"] .ant-modal-content .ant-input,
+html[data-theme="light"] .ant-modal-content textarea.ant-input,
+html[data-theme="light"] .ant-modal-content .ant-input-affix-wrapper,
+html[data-theme="light"] .ant-modal-content .ant-input-number,
+html[data-theme="light"] .ant-modal-content .ant-input-number-input,
+html[data-theme="light"] .ant-modal-content .ant-select-selector {
+  background: #FFFFFF !important;
+  border-color: rgba(67, 56, 202, .18) !important;
+  color: #1C1B33 !important;
+}
+html[data-theme="light"] .ant-modal-content .ant-select-selection-item { color: #1C1B33 !important; }
+html[data-theme="light"] .ant-modal-content .ant-select-selection-placeholder,
+html[data-theme="light"] .ant-modal-content .ant-input::placeholder { color: rgba(28, 27, 51, .44) !important; }
+html[data-theme="light"] .ant-modal-content .settings-panel-title,
+html[data-theme="light"] .ant-modal-content .settings-panel-name { color: #1C1B33 !important; border-bottom-color: rgba(67, 56, 202, .12) !important; }
+
+/* (2) 媒体报价页（body.dsb-mod-media 由 dsb-patch.js reflectModuleNav 打上） */
+html[data-theme="light"] body.dsb-mod-media .ant-select-selector {
+  background: #FFFFFF !important;
+  border-color: rgba(67, 56, 202, .18) !important;
+  color: #1C1B33 !important;
+}
+html[data-theme="light"] body.dsb-mod-media .ant-select-selection-placeholder { color: rgba(28, 27, 51, .44) !important; }
+html[data-theme="light"] body.dsb-mod-media .ant-select-selection-item { color: #1C1B33 !important; }
+html[data-theme="light"] body.dsb-mod-media .ant-select-arrow { color: rgba(28, 27, 51, .55) !important; }
+html[data-theme="light"] body.dsb-mod-media .media-card-intro { color: rgba(28, 27, 51, .72) !important; }
+html[data-theme="light"] body.dsb-mod-media .media-hero-note,
+html[data-theme="light"] body.dsb-mod-media .media-article-sub { color: rgba(28, 27, 51, .56) !important; }
+html[data-theme="light"] body.dsb-mod-media .ant-input,
+html[data-theme="light"] body.dsb-mod-media textarea.ant-input,
+html[data-theme="light"] body.dsb-mod-media .ant-input-affix-wrapper,
+html[data-theme="light"] body.dsb-mod-media .ant-btn-default {
+  background: #FFFFFF !important;
+  border-color: rgba(67, 56, 202, .18) !important;
+  color: #1C1B33 !important;
+}
+html[data-theme="light"] .ant-select-dropdown {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(67, 56, 202, .14) !important;
+  box-shadow: var(--bt-island-shadow);
+}
+html[data-theme="light"] .ant-select-dropdown .ant-select-item { color: #1C1B33 !important; }
+html[data-theme="light"] .ant-select-dropdown .ant-select-item-option-active { background: rgba(67, 56, 202, .06) !important; }
+html[data-theme="light"] .ant-select-dropdown .ant-select-item-option-selected { background: rgba(67, 56, 202, .10) !important; color: #3730A3 !important; }
+
+/* (3) 长文 / markdown 气泡：白底墨字；代码块浅灰紫底 */
+html[data-theme="light"] .msg.assistant .msg-bubble {
+  background: #FFFFFF;
+  border-color: rgba(67, 56, 202, .10);
+  color: #1C1B33;
+}
+html[data-theme="light"] .msg.assistant .msg-bubble p,
+html[data-theme="light"] .msg.assistant .msg-bubble li { color: #1E1D38; }
+html[data-theme="light"] .msg.assistant .msg-bubble pre {
+  background: #F4F5FB !important;
+  border: 1px solid rgba(67, 56, 202, .14) !important;
+  color: #24224A;
+}
+html[data-theme="light"] .msg.assistant .msg-bubble pre code { color: #24224A !important; }
+html[data-theme="light"] .msg.assistant .msg-bubble code {
+  background: rgba(67, 56, 202, .08);
+  color: #3730A3;
+}
+html[data-theme="light"] .msg.assistant .msg-bubble blockquote {
+  background: rgba(67, 56, 202, .05);
+  border-left-color: #4338CA;
+  color: #2A2850;
+}
+html[data-theme="light"] .msg.assistant .msg-bubble th { background: rgba(67, 56, 202, .07); color: #1C1B33; }
+html[data-theme="light"] .msg.assistant .msg-bubble td { border-color: rgba(67, 56, 202, .12); }
+html[data-theme="light"] .msg.assistant .msg-bubble tr:nth-child(even) td { background: rgba(67, 56, 202, .03); }
+html[data-theme="light"] .msg.assistant .msg-bubble hr { border-top-color: rgba(67, 56, 202, .14); }
+html[data-theme="light"] .msg.assistant .msg-bubble h2 { border-bottom-color: rgba(67, 56, 202, .14); }
+html[data-theme="light"] .msg.assistant .msg-bubble strong,
+html[data-theme="light"] .msg.assistant .msg-bubble b { color: #3730A3; }
+/* 错误卡片（这次没做成）：浅红底深红字 */
+html[data-theme="light"] .msg-fail {
+  background: #FFF6F5 !important;
+  border-color: rgba(196, 43, 58, .30) !important;
+}
+html[data-theme="light"] .msg-fail-head { color: #A32330 !important; }
+html[data-theme="light"] .msg-fail-reason { color: #3A2A2E !important; }
+html[data-theme="light"] .msg-fail-next { color: rgba(58, 42, 46, .72) !important; }
+
+/* 8.12 new30 · 浅色兜底：§7.7 的 153 个 --loc-* 为深色主题值（浅色下会出「白字浮白底」雾霾）
+   - 这里按 index CSS 的浅色底稿还原：绿族 / 蓝族统一色相到 243（= --bt-accent #4338CA 的色相），S/L/alpha 保留
+   - 已在 §8 用 var(--bt-*) 映射过的 r16 系列不动（跳过 4 个） */
+html[data-theme="light"] {
+  --loc-dp-bg-1: #9691f1;
+  --loc-dp-bg-4: #f8f7fc;
+  --loc-ops-bg-2: #9691f1;
+  --loc-ops-bg-8: #f1f0f8;
+  --loc-ops-line-2: rgba(95, 88, 236, 0.28);
+  --loc-ops-shadow-1: rgba(95, 88, 236, 0.4);
+  --loc-ops-shadow-2: rgba(95, 88, 236, 0.35);
+  --loc-ops-ink-4: #1c1a4d;
+  --loc-ops-bg-10: #f8f8fc;
+  --loc-it-brandDeep: #635cde;
+  --loc-it-brandDeepa: #6e69e0;
+  --loc-it-brandDeepb: #615ad6;
+  --loc-asst-line-3: rgba(107, 99, 254, 0.5);
+  --loc-asst-line-4: #4a41e3;
+  --loc-asst-bg-1: rgba(107, 99, 254, 0.08);
+  --loc-asst-shadow-1: rgba(107, 99, 254, 0.35);
+  --loc-asst-line-5: rgba(107, 99, 254, 0.45);
+  --loc-asst-bg-2: rgba(107, 99, 254, 0.04);
+  --loc-asst-bg-4: rgba(95, 88, 215, 0.1);
+  --loc-asst-line-6: rgba(95, 88, 215, 0.28);
+  --loc-asst-bg-5: rgba(95, 88, 215, 0.18);
+  --loc-bip-line-1: #ecebf3;
+  --loc-bip-ink-1: #4a41e3;
+  --loc-bip-ink-7: #908cd7;
+  --loc-iac-alphaBrand12: rgba(150, 145, 226, 0.12);
+  --loc-iac-brandDeep: #5f58ec;
+  --loc-iac-brandDeepa: #615ad6;
+  --loc-iac-brandLine: #dddcf2;
+  --loc-iac-shadowSofta: rgba(51, 49, 97, 0.04);
+  --loc-iac-shadowSoftb: rgba(51, 49, 97, 0.06);
+  --loc-iac-shadowSoftc: rgba(51, 49, 97, 0.1);
+  --loc-r16c-alphaBrand16: rgba(95, 88, 215, 0.16);
+  --loc-r16c-alphaBrand22: rgba(95, 88, 215, 0.22);
+  --loc-r16c-alphaBrand30: rgba(95, 88, 215, 0.3);
+  --loc-r16c-alphaBrand45: rgba(95, 88, 215, 0.45);
+  --loc-r16c-brandInk: #222040;
+  --loc-chat-line-2: #6b63fe;
+  --loc-chat-line-3: rgba(107, 99, 254, 0.55);
+  --loc-chat-line-4: rgba(107, 99, 254, 0.35);
+  --loc-chat-bg-1: rgba(107, 99, 254, 0.08);
+  --loc-ent-ink-3: #362ec0;
+  --loc-ent-bg-1: #fafafe;
+  --loc-ent-line-1: #e9e8fc;
+  --loc-ent-ink-4: #635ce4;
+  --loc-ent-line-4: #a8a4f3;
+  --loc-ent-bg-4: #fcfcff;
+  --loc-wiz-bg-1: rgba(107, 99, 254, 0.14);
+  --loc-wiz-line-1: #6b63fe;
+  --loc-wiz-bg-5: rgba(107, 99, 254, 0.12);
+  --loc-wiz-ink-1: #6f69f4;
+  --loc-wiz-line-2: rgba(107, 99, 254, 0.55);
+  --loc-wiz-bg-6: rgba(107, 99, 254, 0.1);
+  --loc-wiz-shadow-2: rgba(107, 99, 254, 0.16);
+  --loc-wiz-bg-7: rgba(107, 99, 254, 0.08);
+  --loc-wiz-bg-8: rgba(107, 99, 254, 0.06);
+  --loc-wiz-line-4: rgba(107, 99, 254, 0.35);
+  --loc-wiz-bg-10: rgba(107, 99, 254, 0.02);
+  --loc-slim-line-2: #e9e9f7;
+  --loc-slim-bg-2: #fafafe;
+  --loc-slim-ink-3: #272456;
+  --loc-slim-ink-4: #4a41e3;
+  --loc-slim-ink-5: #908cd7;
+  --loc-brain-bg-1: #6b63fe;
+  --loc-brain-ink-1: #151074;
+  --loc-brain-shadow-1: rgba(107, 99, 254, 0.22);
+  --loc-brain-bg-2: #bdbbf2;
+  --loc-brain-line-1: #6f69f4;
+  --loc-brain-bg-3: #4a41e3;
+  --loc-brain-shadow-3: rgba(95, 88, 215, 0.22);
+  --loc-brain-line-3: rgba(95, 88, 215, 0.45);
+  --loc-brain-bg-4: rgba(107, 99, 254, 0.14);
+  --loc-brain-bg-5: rgba(107, 99, 254, 0.1);
+  --loc-brain-bg-6: rgba(107, 99, 254, 0.18);
+  --loc-brain-line-5: #dddcf2;
+  --loc-brain-bg-7: #f8f7fc;
+  --loc-brain-line-6: #c9c8e8;
+  --loc-media-ink-1: #4a41e3;
+  --loc-media-bg-1: rgba(107, 99, 254, 0.1);
+  --loc-media-line-2: rgba(107, 99, 254, 0.28);
+  --loc-media-bg-2: rgba(107, 99, 254, 0.16);
+  --loc-diag-line-7: rgba(107, 99, 254, 0.75);
+  --loc-diag-line-8: rgba(107, 99, 254, 0.35);
+  --loc-diag-ink-5: #4a41e3;
+  --loc-diag-bg-7: rgba(107, 99, 254, 0.12);
+  --loc-diag-bg-8: rgba(107, 99, 254, 0.06);
+  --loc-dir-line-1: rgba(107, 99, 254, 0.28);
+  --loc-dir-bg-1: rgba(107, 99, 254, 0.1);
+  --loc-dir-bg-2: rgba(107, 99, 254, 0.04);
+  --loc-dir-ink-2: #807be9;
+  --loc-dir-bg-3: #6b63fe;
+  --loc-dir-bg-4: #9d9ae7;
+  --loc-dir-shadow-1: rgba(107, 99, 254, 0.14);
+  --loc-dir-bg-5: #f6f6fd;
+  --loc-dir-line-3: #e1e0f7;
+  --loc-dir-bg-7: #fafafe;
+  --loc-dir-line-5: #ebebf8;
+  --loc-dir-ink-3: #4a41e3;
+  --loc-ocp-line-1: #ecebf3;
+  --loc-ocp-ink-4: #4a41e3;
+  --loc-ocp-line-4: #d7d6ee;
+  --loc-ocp-bg-2: rgba(107, 99, 254, 0.1);
+  --loc-ocp-line-8: #6b63fe;
+  --loc-learn-ink-2: #4a41e3;
+  --loc-learn-line-2: #ecebf3;
+  --loc-learn-bg-5: rgba(107, 99, 254, 0.14);
+  --loc-learn-line-3: #e2e1ec;
+  --loc-learn-bg-6: #f9f8fd;
+  --loc-learn-line-4: #d3d1e8;
+  --loc-learn-bg-7: rgba(107, 99, 254, 0.1);
+  --loc-learn-bg-8: rgba(107, 99, 254, 0.22);
+  --loc-learn-line-5: #c2c1e0;
+  --loc-ldet-ink-1: #4a41e3;
+  --loc-ldet-ink-2: #443dd4;
+  --loc-ldet-bg-1: rgba(107, 99, 254, 0.08);
+  --loc-mm-shadow-1: rgba(51, 49, 97, 0.04);
+  --loc-mm-bg-1: rgba(67, 61, 183, 0.16);
+  --loc-mm-line-1: #dddcf2;
+  --loc-mm-line-2: #e5e5f2;
+  --loc-mm-line-3: #deddec;
+  --loc-mm-bg-3: #e7e6f1;
+  --loc-mm-line-4: #e6e6f3;
+  --loc-mm-bg-4: rgba(150, 145, 226, 0.14);
+  --loc-mm-shadow-2: rgba(150, 145, 226, 0.12);
+  --loc-mm-shadow-3: rgba(51, 49, 97, 0.14);
+  --loc-mm-bg-5: #f9f8fd;
+  --loc-mm-shadow-4: rgba(67, 61, 183, 0.14);
+  --loc-mm-line-5: #e4e3f3;
+  --loc-mm-bg-11: rgba(37, 34, 84, 0.22);
+  --loc-mm-shadow-5: rgba(37, 34, 84, 0.18);
+  --loc-r14-alphaBrand06: rgba(95, 88, 236, 0.06);
+  --loc-r14-alphaBrand15: rgba(150, 145, 226, 0.15);
+  --loc-r14-alphaBrand28: rgba(150, 145, 226, 0.28);
+  --loc-r14-alphaBrand38: rgba(95, 88, 236, 0.38);
+  --loc-r14-brandDark: #423f6b;
+  --loc-r14-brandDeep: #9691f1;
+  --loc-r14-brandDeepa: #615ad6;
+  --loc-r14-brandDeepb: #5e5b9f;
+  --loc-r14-brandTinta: #ecebf8;
+  --loc-r14-brandTintStrong: #e1e0f2;
+  --loc-hist-ink-2: #4a41e3;
+  --loc-hist-bg-2: rgba(107, 99, 254, 0.14);
+  --loc-hist-line-1: rgba(107, 99, 254, 0.55);
+  --loc-hist-bg-5: #aba7e8;
+  --loc-hist-bg-8: rgba(171, 167, 232, 0.12);
+  --loc-hist-line-2: rgba(107, 99, 254, 0.3);
+  --loc-hist-bg-13: rgba(107, 99, 254, 0.1);
+  --loc-hist-ink-7: #6f69f4;
+  --loc-hist-bg-14: rgba(107, 99, 254, 0.26);
+  --loc-hist-line-3: rgba(107, 99, 254, 0.7);
+}
+
+/* 8.13 new30 · dsb-patch.css 里两处深色硬编码控件 → 浅色版（权限胶囊 / 工作区计数 / 工作区名 hover） */
+html[data-theme="light"] #dsb-bot .dsb-perm {
+  border-color: rgba(67, 56, 202, .26) !important;
+  background: rgba(255, 255, 255, .88) !important;
+  color: #3730A3 !important;
+  box-shadow: 0 2px 8px -3px rgba(28, 27, 51, .18) !important;
+}
+html[data-theme="light"] #dsb-bot .dsb-perm:hover {
+  color: #1C1B33 !important;
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, .14) !important;
+}
+html[data-theme="light"] #dsb-bot .dsb-perm.is-on {
+  color: #92400E !important;
+  border-color: rgba(180, 83, 9, .50) !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, .18), rgba(180, 83, 9, .12)) !important;
+  box-shadow: 0 2px 8px -4px rgba(180, 83, 9, .45) !important;
+}
+html[data-theme="light"] .dsb-ws-count { background: rgba(67, 56, 202, .10); color: #4338CA; }
+html[data-theme="light"] #dsb-side .dsb-ws-cur:hover { color: #1C1B33; }
+
+/* 8.14 new32 · 浅色下 #dsb-page 全屏面板（插件 / 插件市场 / 自动化任务 / IM机器人 / 上下文洞察 / 企业大脑）
+   根因：dsb-patch.css v7 的 #dsb-page 不透明深空渐变没有限定主题，浅色下把面板整片压成黑底，
+   面板里又走 --bt-ink（浅色=深墨）→ 黑底深字。此处只在浅色主题下改回火星昼面，深色不动。 */
+html[data-theme="light"] #dsb-page {
+  background: linear-gradient(180deg, #F8F8FE 0%, #F1F2FA 100%) !important;
+  box-shadow: inset 1px 0 0 rgba(67, 56, 202, .10) !important;
+  color: var(--bt-ink, #1C1B33);
+}
+html[data-theme="light"] #dsb-page .dsb-pg-head { border-bottom-color: var(--bt-line, rgba(67, 56, 202, .12)); }
+html[data-theme="light"] #dsb-page .dsb-x-btn.is-pri:hover,
+html[data-theme="light"] #dsb-page .dsb-x-btn.is-on:hover { background: #3730A3; border-color: #3730A3; color: #fff; }
+html[data-theme="light"] .dsb-br-go:hover { background: #3730A3; }
+html[data-theme="light"] .dsb-mkt-card:hover { box-shadow: 0 10px 24px -16px rgba(28, 27, 51, .28); }
+
+/* IM 机器人：输入框 / 日志 / 报错（原为深空硬编码，浅色下黑块白字） */
+html[data-theme="light"] .dsb-imx-f input {
+  background: #FFFFFF;
+  border-color: rgba(67, 56, 202, .20);
+  color: var(--bt-ink, #1C1B33);
+}
+html[data-theme="light"] .dsb-imx-f input::placeholder { color: rgba(28, 27, 51, .36); }
+html[data-theme="light"] .dsb-imx-f input:focus {
+  border-color: var(--bt-accent, #4338CA);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, .14);
+}
+html[data-theme="light"] .dsb-imx-err { color: var(--bt-danger, #C42B3A); }
+html[data-theme="light"] .dsb-imx-logs {
+  background: #F7F7FC;
+  border-color: var(--bt-line, rgba(67, 56, 202, .12));
+}
+html[data-theme="light"] .dsb-imx-log .is-in { background: rgba(14, 122, 107, .12); color: #0E7A6B; }
+html[data-theme="light"] .dsb-imx-log .is-out { background: rgba(67, 56, 202, .10); color: #4338CA; }
+html[data-theme="light"] .dsb-imx-box { background: #FFFFFF; }
+
+/* 吉祥物气泡：原深空底浅字 → 白卡墨字 */
+html[data-theme="light"] .dsb-pet-say,
+html[data-theme="light"] .dsb-pet.is-say .dsb-pet-say {
+  background: #FFFFFF;
+  color: var(--bt-ink, #1C1B33);
+  border: 1px solid rgba(67, 56, 202, .16);
+  box-shadow: 0 10px 24px -14px rgba(28, 27, 51, .28);
+}
+
+/* 自动化任务 / 侧栏工作项：弹窗遮罩、删除按钮 hover */
+html[data-theme="light"] .dsb-au-mask { background: rgba(28, 27, 51, .28); }
+html[data-theme="light"] .dsb-au-dlg { box-shadow: 0 26px 60px -22px rgba(28, 27, 51, .30); }
+html[data-theme="light"] #dsb-side .dsb-wk-del:hover { background: rgba(196, 43, 58, .10); color: var(--bt-danger, #C42B3A); }
+
+/* 登录页自绘勾选框：原深空底（rgba(6,8,28,.55)）在白色登录卡上是黑方块 */
+html[data-theme="light"] .dsb-ck-box { background: #FFFFFF; border-color: rgba(67, 56, 202, .34); }
+html[data-theme="light"] .dsb-ck-in:checked + .dsb-ck-box { background: var(--bt-accent, #4338CA); border-color: var(--bt-accent, #4338CA); }

@@ -1,0 +1,18 @@
+{
+  "name": "经营方案 playbook",
+  "description": "豆芽「经营方案」模块的目标库：每类身份（厂家/门诊/医生/平台/经销商）有哪些经营目标、每个目标该看什么核心 KPI、适合线上还是线下、最容易犯的错、推荐的活动形式；以及线下/线上活动策划的执行框架。用户问「我现在最该做什么」「帮我定个经营方案/活动方案」时先调它。",
+  "type": "js",
+  "timeoutMs": 15000,
+  "params": [
+    {
+      "name": "role",
+      "label": "身份：manufacturer / clinic / doctor / platform（经销商 dealer 走内容 playbook）；留空=全部",
+      "default": ""
+    },
+    {
+      "name": "goal",
+      "label": "目标 key（如 product_launch / clinic-acquire / patient_acquisition），留空=该身份全部目标",
+      "default": ""
+    }
+  ]
+}
