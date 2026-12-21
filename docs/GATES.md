@@ -11,18 +11,17 @@
 |---|---|---|---|---|
 | 1 | 意图判定 | `agentEngineDsh.js`（`intentOf` / `analyzeUtterance` / `resolveTurnIntent`） | 这是聊天还是派活？靠规则表，不靠模型 | `n52a_intent.test.js` 97 条 |
 | 2 | 执行硬闸 | `execBudget.js` | 次数 / 时间 / 视觉轮次 / 无进展——四道互不替代的闸 | `n51c_exec_budget.test.js` 39 条 |
-| 3 | 四阶段预算 | `stageBudget.js` | S1–S4 分配 + **S4 预留不可借** | `n51e_stage_budget.test.js` 96 条 |
-| 4 | 交付状态门禁 | `deliveryStateGate.js` | 暂停时扣留模型正文，只发运行时说明 | `n51d_delivery_state_gate.test.js` 56 条 |
-| 5 | 质量门 | `qualityGate.js` | L1–L5 五层只读裁判 | `n49c_quality_gate.test.js` 56 条、`n49f_gate_rules.test.js` 49 条 |
-| 6 | 设计前置确认 | `designBriefGuard.js` | 缺 Brief 不放行 | `n51c_design_brief.test.js` 46 条 |
-| 7 | 覆盖保护 | `overwriteGuard.js` | 不静默覆盖、可恢复 | `n51_overwrite_guard.test.js` 46 条 |
-| 8 | 执行状态可信度 | `agentEngineDsh.js`（`describeWriteState` / `describeFailure`） | 没写成不许说写成 | `n49b_write_state.test.js` 44 条 |
-| 9 | 初始化配置闭环 | `initWizard.js` | 探活 / 写配置 / 归一化网关地址 | `init_wizard.test.js` 54 条 |
-| 10 | 运营支路（8 层 / 6 项 / 设计模具） | `agentEngineDsh.js`（`buildOpsAuxBlocks` / `designAuxBlock`） | 只有设计任务注入设计块 | `n51b_ops_blocks.test.js` 22 条 |
-| 11 | 门禁展示折叠 | `qualityGate` + 前端 | 门禁未通过折叠成标题 | `n51_gate_fold.test.js` 12 条 |
-| 12 | 设置项去重 | `initWizard` / 后端 | 同一设置只有一个来源 | `n50b_dedup.test.js` 19 条 |
-| 13 | 人设 / 提示词边界 | `douyaPersonaDsh.js` | 该吐的槽要吐，该让的场要收 | `n50_p13_persona.test.js` 38 条 |
-| 14 | browser-verify 技能 | `skills/browser-verify` | 页面不增长 / 不导航走（截图留证） | `n51c_browser_verify.test.js` 16 条 |
+| 3 | 交付状态门禁 | `deliveryStateGate.js` | 暂停时扣留模型正文，只发运行时说明 | `n51d_delivery_state_gate.test.js` 56 条 |
+| 4 | 质量门 | `qualityGate.js` | L1–L5 五层只读裁判 | `n49c_quality_gate.test.js` 56 条、`n49f_gate_rules.test.js` 49 条 |
+| 5 | 设计前置确认 | `designBriefGuard.js` | 缺 Brief 不放行 | `n51c_design_brief.test.js` 46 条 |
+| 6 | 覆盖保护 | `overwriteGuard.js` | 不静默覆盖、可恢复 | `n51_overwrite_guard.test.js` 46 条 |
+| 7 | 执行状态可信度 | `agentEngineDsh.js`（`describeWriteState` / `describeFailure`） | 没写成不许说写成 | `n49b_write_state.test.js` 44 条 |
+| 8 | 初始化配置闭环 | `initWizard.js` | 探活 / 写配置 / 归一化网关地址 | `init_wizard.test.js` 54 条 |
+| 9 | 运营支路（8 层 / 6 项 / 设计模具） | `agentEngineDsh.js`（`buildOpsAuxBlocks` / `designAuxBlock`） | 只有设计任务注入设计块 | `n51b_ops_blocks.test.js` 22 条 |
+| 10 | 门禁展示折叠 | `qualityGate` + 前端 | 门禁未通过折叠成标题 | `n51_gate_fold.test.js` 12 条 |
+| 11 | 设置项去重 | `initWizard` / 后端 | 同一设置只有一个来源 | `n50b_dedup.test.js` 19 条 |
+| 12 | 人设 / 提示词边界 | `douyaPersonaDsh.js` | 可以直接挑明、带一点嘴损的比喻，不是表演吐槽 | `n50_p13_persona.test.js` 38 条 |
+| 13 | browser-verify 技能 | `skills/browser-verify` | 页面不增长 / 不导航走（截图留证） | `n51c_browser_verify.test.js` 16 条 |
 
 ---
 
@@ -61,55 +60,14 @@ intentOf('如果目标与预算不匹配，请直接指出问题') →
 
 ---
 
-## 3. 四阶段预算（`stageBudget.js`）
+## 3. 交付状态门禁（`deliveryStateGate.js`）
 
-### 3.1 数值
-
-| 项 | 值（默认） | 可配 |
-|---|---|---|
-| 分母 | `toolPause` = 100 | `DOUYA_EXEC_LIMITS` |
-| S1 | 12（绝对次数，只读阶段） | `understand` |
-| S2 | 55%（=55） | `exec` |
-| S3 | 25%（=25） | `check` |
-| S4 预留 | 15%（=15） | `reserve` |
-| 净额 `netCap` | 100 − 15 = 85 | 自动 |
-| `reserveMinCalls` | 1 | 配 |
-| `clarifyRounds` | 2 | 配（单轮内计数） |
-
-### 3.2 规则
-
-1. **S1–S3 净额 85 是硬约束**：`used123 >= netCap` 时——
-   - 当前在 S3 → 滚入 S4（`stageChanged` → 发 phase）
-   - 当前在 S1/S2 → `stop('calls')`
-2. **S4 预留只认 `stage === 'S4'`**：`S4` 计数直接 `used.S4++`，不参与 `used123`
-3. **软上限不是硬停**：`u > cap` → `over[stage] = true`；`u >= cap` → 每阶段一次 notice
-4. **阶段迁移是纯规则的**（见 ARCHITECTURE §5 表）；模型自报不算
-5. **`markWriteOk()` 只在 S3 有效**：置 `writeOkPending = true`，`onToolCall` 结束时清零
-6. **停止信息**：`stop()` 产出 `label` / `notice` / `stageInfo`，供 `buildPausedStatement` 与状态说明使用
-
-### 3.3 实测轨迹（默认参数）
-
-```
-S1 12  →  S2 55  →  S3 18  →  S4 15   （= 100 = toolPause）
-```
-
-S1 12 + S2 55 用满时 S3 只剩 18（不是 25）；S2 净额耗尽而没进 S4 → `stage_budget` 停，S4 仍是 0。
-
-### 3.4 状态条
-
-`snapshot().label`：`阶段 1/4 · 需求理解` / `阶段 2/4 · 方案与执行` / `阶段 3/4 · 检查与修改` / `阶段 4/4 · 最终交付`
-（引擎在 `stageChanged` 时发 `{type:'phase', phase:'running', label}`；聊天轮不带 stage 字段）
-
----
-
-## 4. 交付状态门禁（`deliveryStateGate.js`）
-
-### 4.1 六态
+### 3.1 六态
 
 | 终态 | 正文处理原则 |
 |---|---|
 | 正常完成 `delivered` | 放行最终正文，标 delivered |
-| 预算暂停 `paused_budget` / `paused_stage` | **扣留**最终总结，只发运行时说明 |
+| 预算暂停 `paused_budget` | **扣留**最终总结，只发运行时说明 |
 | 用户叫停 | 可给停止前内容，但必须标明未完成 |
 | 工具执行失败 | 不能直接放行未经验证的完成声明 |
 | 质量门禁阻断 | 不能把被阻断的成果当已交付结果 |
@@ -117,21 +75,21 @@ S1 12 + S2 55 用满时 S3 只剩 18（不是 25）；S2 净额耗尽而没进 S
 
 > 3.0 实现的是前两行（流式闸门 + 运行时说明）；后四行是已登记的待修缺口（`drain()` 仍放行）。
 
-### 4.2 流式闸门（`createTextGate`）
+### 3.2 流式闸门（`createTextGate`）
 
 - `onText(t)`：不在缓冲态 → 直通；在缓冲态 → 只进 `buf`
 - `onToolCall()`：放行 `buf`（上一段过程叙述），进入缓冲态
-- `take(state)`：`isPausedState(state)` → `{ delivered:'', withheld }`；否则 `{ delivered: buf }`
+- `take(state)`：`String(state) === 'paused_budget'` → `{ delivered:'', withheld }`；否则 `{ delivered: buf }`
 - `drain()`：异常兜底放行
 
-### 4.3 暂停说明 `buildPausedStatement`
+### 3.3 暂停说明 `buildPausedStatement`
 
-字段：`label / reason / receipts[] / tools / overrun / withheldChars / diskFiles[] / diskScanned / stageInfo`
-输出段落：标题 → 「这一轮没有交付结果，不是失败也不是完成」→ 被扣留字数 → 执行情况 → 工具回执 → 磁盘核对 → 阶段预算 → 停止原因 → 怎么继续
+字段：`label / reason / receipts[] / tools / overrun / withheldChars / diskFiles[] / diskScanned`
+输出段落：标题 → 「这一轮没有交付结果，不是失败也不是完成」→ 被扣留字数 → 执行情况 → 工具回执 → 磁盘核对 → 停止原因 → 怎么继续
 
 ---
 
-## 5. 质量门（`qualityGate.js`）
+## 4. 质量门（`qualityGate.js`）
 
 | 层 | 名称 | 典型 code |
 |---|---|---|
@@ -143,13 +101,16 @@ S1 12 + S2 55 用满时 S3 只剩 18（不是 25）；S2 净额耗尽而没进 S
 
 - **只读**：只读文件、算结论，不改稿、不跑子进程
 - **阻断必须有证据**：每条 item 带 `file + line + 原文片段`（或缺失字段）
-- **L2 内的 `L2_PENDING_CONFIRM` 默认 advisory**（不阻断）；对外稿 / 用户要定稿 / 同句带高风险事实时才阻断（`L2_PENDING_RISK_FACT`）
+- **L2 内的 `L2_PENDING_CONFIRM` 默认 advisory**（不阻断）。N-4 裁定（2026-12-18）之后：
+  - **内部草稿**（`content` / `basic`）里明标「待确认」的行，不再因为同句带金额/价格而阻断，统一降为 `L2_PENDING_CONFIRM` advisory，仍进待确认清单
+  - **对外发布稿**（`full`）/ 用户要定稿（`finalAsk`）里同句带高风险事实的待确认行，才阻断（`L2_PENDING_RISK_FACT`）
+  - 回滚：`DOUYA_N54=0` → 恢复旧口径（内部草稿也阻断）
 - **R-1 交付物性质**：按「用户要求交付什么」判 `full` / `content`（不是看文件名里有没有"发布"）
 - 回滚：`DOUYA_N49C=0` → `level:'none'`，`gateCalls` 归零
 
 ---
 
-## 6. 设计前置确认（`designBriefGuard.js`）
+## 5. 设计前置确认（`designBriefGuard.js`）
 
 - 必须确认的两项（硬）：① 主题色 ② 视觉元素（LOGO / 插画 / 产品图 / 主视觉参考 / 有无素材）
 - 可上下文补充的：参考风格 / 页面场景 / 内容主题
@@ -162,7 +123,7 @@ S1 12 + S2 55 用满时 S3 只剩 18（不是 25）；S2 净额耗尽而没进 S
 
 ---
 
-## 7. 覆盖保护（`overwriteGuard.js`）
+## 6. 覆盖保护（`overwriteGuard.js`）
 
 | 规则 | 行为 |
 |---|---|
@@ -175,7 +136,7 @@ S1 12 + S2 55 用满时 S3 只剩 18（不是 25）；S2 净额耗尽而没进 S
 
 ---
 
-## 8. 执行状态可信度（`describeWriteState` / `describeFailure`）
+## 7. 执行状态可信度（`describeWriteState` / `describeFailure`）
 
 - 三个不同的事实，不能混：「工具调用成功」「工具返回成功」「文件实际写入」
 - 状态：`none / pending / ok / failed`；`ok` 还必须 `exists === true`（磁盘上真的有这个文件）
@@ -183,9 +144,9 @@ S1 12 + S2 55 用满时 S3 只剩 18（不是 25）；S2 净额耗尽而没进 S
 
 ---
 
-## 9. 其它
+## 8. 其它
 
 - **initWizard**：首次启动的配置闭环（探测 → 写 config → 归一化网关地址：`/v1` 结尾、`/chat/completions` 双拼去重）
 - **ops 支路（`buildOpsAuxBlocks` / `designAuxBlock` / `opsResearchBlock` / `activityNeedOf`）**：只有对应类型的任务才注入对应块（调研 8 层、活动前置 6 项、设计模具 P1…）
 - **gateTier / riskGate**：该不该打扰用户、危险命令直接拦
-- **acceptanceChecklist / acceptanceReadings / deliveryProtocol / evidenceQuality**：见 `docs/ARCHITECTURE.md` §7
+- **acceptanceChecklist / acceptanceReadings / deliveryProtocol / evidenceQuality**：见 `docs/ARCHITECTURE.md` §6

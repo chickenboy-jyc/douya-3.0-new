@@ -1,4 +1,4 @@
-const { app, BrowserWindow, session, protocol, ipcMain, screen, dialog, webUtils, shell, Tray, Menu, Notification, nativeImage } = require('electron');
+const { app, BrowserWindow, session, protocol, ipcMain, screen, dialog, webUtils, shell, Tray, Menu, Notification, nativeImage, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -312,6 +312,23 @@ ipcMain.handle('file:pickFolder', async (e, opts = {}) => {
 // 拖拽文件：Electron 里 File 对象拿不到真实路径，用 webUtils.getPathForFile 取绝对路径
 ipcMain.handle('file:getPath', async (e, file) => {
   try { return webUtils.getPathForFile(file); } catch { return ''; }
+});
+
+// 剪贴板粘贴截图（2026-12-22 · Ctrl+V 粘图）：读系统剪贴板图片 → 落自己的临时目录 → 返回路径。
+// 渲染层拿到路径后走既有附件逻辑（与「点上传选图片 / 把图片拖进窗口」同一条路）。
+// 只读剪贴板 + 写 %TEMP%/douya-clipboard，不碰用户文件；失败一律 { ok:false, error }，不抛。
+ipcMain.handle('clipboard:saveImage', async () => {
+  try {
+    const img = clipboard.readImage();
+    if (!img || img.isEmpty()) return { ok: false, error: '剪贴板里没有图片' };
+    const dir = path.join(app.getPath('temp'), 'douya-clipboard');
+    fs.mkdirSync(dir, { recursive: true });
+    const fp = path.join(dir, 'paste-' + Date.now() + '.png');
+    fs.writeFileSync(fp, img.toPNG());
+    return { ok: true, path: fp, name: path.basename(fp) };
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
 });
 
 // 读文件文本（企业大脑/资产库上传用）：只读 utf-8 文本，返回 { ok, content } 或 { ok:false, error }

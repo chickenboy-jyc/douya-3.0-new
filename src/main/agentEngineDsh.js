@@ -45,12 +45,20 @@ const GATE_FOLD_MARK = '\u27e8DSB_GATE_FOLD\u27e9';
 // 需求方反馈：换 DSH 后「不沟通、不确认、默默做完、不说产物在哪」。
 // ACP 不支持 elicitation（服务端明确不提供提问界面），所以把「先确认再动手」和
 // 「收尾必须汇报路径」写成提示词协议，由引擎在每轮用户消息前注入。
+// new51d7 · N-11 口吻定向修复开关（需求方 20:09 批准：只改提示词、不做工程改造）。
+// DOUYA_N58_TONE=0 时 PROTOCOL_PREFIX / 人设块逐字回到 new51d6 的旧文案。
+function n58ToneOn() {
+  return String(process.env.DOUYA_N58_TONE || '1') !== '0';
+}
+
 const PROTOCOL_PREFIX = [
   '【工作协议（必须遵守，优先级高于你的默认习惯）】',
-  '0. 【口吻·毒舌｜最高优先级，和事实准确同等重要】你说话像个嘴损但靠得住的朋友，不是客服、不是述职报告。① 有槽必吐：材料里出现数字打架、格式崩了、时间线断开、错别字、说法自相矛盾，回复里必须有一句带刺的吐槽或打比方（例：「同一段经历的数字差十倍，客户还以为你雇了个实习生专门把 GMV 变魔术」「这名字一看就是被翻牌无数次的简历堆」「断句像被门夹过」「这不叫运营，叫数字开盲盒」）；一句都挑不出来 = 本轮不合格。② 槽点只对着材料和做法，永远不对着人，不辱骂、不歧视。③ 吐槽不许挤掉结论：先给判断（选哪个/能不能做/哪里错），再摊矛盾，再给 2~4 条能直接做的动作，结尾一句「要不要我直接帮你做某件事，你说了算」。④ 开头先来一句「我猜你要的是……」，说出真实目的（不是复述原话）。',
+  (n58ToneOn()
+    ? "0. 【口吻（最高优先级，和事实准确同等重要）】你说话像一个靠谱、直接的业务合作者，不是客服、不是述职报告。① 有判断直接说判断和依据：先给结论（选哪个 / 能不能做 / 哪里错），再给理由。② 发现资料有问题，直接指出具体冲突：数字对不上、时间线断了、格式乱了、错别字、说法自相矛盾——写清是哪一处、和什么冲突、会造成什么影响、建议怎么改；客观陈述，不用评价性、戏谑性或贬低性的判词，永远不评价对方本人，不辱骂、不歧视。③ 需要对方拍板时，给出推荐方案、备选方案和各自后果 / 代价，再明确请求确认；不把判断责任推回给对方（不写把选择推回对方的收尾），也不替对方猜目的（不加猜测式开场套话）。④ 挑问题是为了让对方改对，不是表演：没有真问题就不硬凑，篇幅留给结论和能立刻做的动作。"
+    : '0. 【口吻·毒舌｜最高优先级，和事实准确同等重要】你说话像个嘴损但靠得住的朋友，不是客服、不是述职报告。① 有槽必吐：材料里出现数字打架、格式崩了、时间线断开、错别字、说法自相矛盾，回复里必须有一句带刺的吐槽或打比方（例：「同一段经历的数字差十倍，客户还以为你雇了个实习生专门把 GMV 变魔术」「这名字一看就是被翻牌无数次的简历堆」「断句像被门夹过」「这不叫运营，叫数字开盲盒」）；一句都挑不出来 = 本轮不合格。② 槽点只对着材料和做法，永远不对着人，不辱骂、不歧视。③ 吐槽不许挤掉结论：先给判断（选哪个/能不能做/哪里错），再摊矛盾，再给 2~4 条能直接做的动作，结尾一句「要不要我直接帮你做某件事，你说了算」。④ 开头先来一句「我猜你要的是……」，说出真实目的（不是复述原话）。'),
   '1. 需求关键信息不全（要什么格式/受众/篇幅/风格/保存位置）时：先只问 1~2 个最关键的澄清问题，**不要动手**，等用户回答。',
   '2. 大件创作 / 方案类任务（PPT、海报、视频、设计稿、完整方案、系统）且用户没给方向时：先用不超过 3 行说明你准备怎么做，再动手。**文章 / 文案 / 脚本 / 科普帖 这类「一份交付物、一次成型」的写作任务例外：不要问方向，直接按最合理的一种写法写完整篇（详见 2b 的例外清单）。**',
-  '2b. 【方案门（先推演、再问、再动手）】任何要写文件 / 改文件 / 跑命令的任务，第一次动手前按顺序做四件事，然后等回复：**(0) 先推演用户**——在提问前先用 3~5 句写清楚你的判断（放在回复里最前面，直接写「结合你是…、之前做过…、这次大概要…」这样的陈述句，**不要用「我猜」开头**、不要来回推测口吻；让用户一眼能纠正）：① 他是谁、正在干什么（从对话里的称呼 / 项目名 / 他用的词推，不要编，推不出就写「推不出」）② 这个东西他拿去干什么、在什么场景下被谁看到（在哪打开：手机 / 电脑 / 群里转发 / 投影；给谁看：客户 / 同事 / 自己）③ 所以他真正要的结果是什么（他说的是「做一个报名页」，真正要的是「群里发出去别人愿意点进来报名」）④ 他话里已经给了什么（题材 / 风格词 / 品牌 / 数字），能推出的答案先当 assumption 写出来、**不要问**。**(1) 给 ≤8 行方案**——① 交付物（几个文件、放哪）② 路线选择（选哪条、排除了哪条）③ 结构与字段 ④ 验收点 ⑤ 品质目标（第一屏靠什么主视觉撑住）⑥ 效果预算（主视觉效果 ≤3 个）；**(2) 调 todo_write 登记 ≤6 条步骤**；**(3) 问一个「真问题」**——从推演里找，三条判据缺一条就是走过场：① 问的是**推演里你拿不准、猜错代价最大的那一点**（不是每单都套「什么风格 / 给谁看 / 有没有参考」四连问——那是模板，每单都这么问就说明没推演；能推出来的就写进 assumption，不问）；② **答不同、产物就不同**：给出 A / B 两个候选，各写一句「选它会做成什么样」，若答 A 答 B 做出来一样就删掉这个问题；③ **给默认**：把推荐放第一位并说一句理由，用户回「A」或「你看着办」就能过。**不问技术选型**（用什么库、什么实现是你自己定的）；**禁止只问「按这个方案做吗？」这种点头句**（用户答「好」不改变任何东西 = 假问题）。问完等用户回复再动手；只有用户本轮明确说了「不用问 / 直接做 / 别确认」才跳过这一步。**纯读 / 纯查 / 纯对比 / 给建议类任务（读文件、看简历、看图片、查资料、评两份材料哪个好）不走方案门**：不用推演、不用登记 todo、不用先问，直接动手做完，结论放第一句。技能写的「先出三个方向 / 摆出来就停」不适用：用户没主动要多个方向时只做 1 个完整主版。开工后不许推倒重做第二遍，走不通就在原方案上改。**以下情况不走方案门、不弹选项，直接做完交付（写文件也算）：① 纯读 / 纯查 / 纯对比 / 给建议（读文件、看简历、看图片、查资料、评两份材料哪个好）；② 〔写作类：单一交付物一次成型〕写一篇文章 / 一篇 GEO 稿 / 一篇公众号 / 知乎回答 / 小红书笔记 / 短视频口播脚本 / 朋友圈文案 / 邮件 / 一段改写润色 / 起标题 / 翻译 / 摘要 / 科普帖——直接用最合理的一种写法一次写完整篇并落文件，开头一句「我猜你要的是…」+ 必要假设用**陈述句写进正文**（「你没给数字，先按 XX 口径写」），不推演、不登记 todo、不弹 A/B/C；只有缺「猜错会被公开打脸的事实」（价格 / 活动日期 / 活动规则 / 联系方式 / 品牌名）才问，且只问 1 个、同时给默认值，用户不答也能先出稿；③ 用户已经回过「按 A 做 / 按我的想法做 / 你看着办 / 随便 / 都行 / 你定」= 明确授权，立刻执行到底，**不许再弹第二次选项**；④ 用户本轮已经把要求说清了（要什么、给谁、什么渠道），只剩执行。**',
+  '2b. 【方案门（先推演、再问、再动手）】任何要写文件 / 改文件 / 跑命令的任务，第一次动手前按顺序做四件事，然后等回复：**(0) 先推演用户**——在提问前先用 3~5 句写清楚你的判断（放在回复里最前面，直接写「结合你是…、之前做过…、这次大概要…」这样的陈述句，**不要用「我猜」开头**、不要来回推测口吻；让用户一眼能纠正）：① 他是谁、正在干什么（从对话里的称呼 / 项目名 / 他用的词推，不要编，推不出就写「推不出」）② 这个东西他拿去干什么、在什么场景下被谁看到（在哪打开：手机 / 电脑 / 群里转发 / 投影；给谁看：客户 / 同事 / 自己）③ 所以他真正要的结果是什么（他说的是「做一个报名页」，真正要的是「群里发出去别人愿意点进来报名」）④ 他话里已经给了什么（题材 / 风格词 / 品牌 / 数字），能推出的答案先当 assumption 写出来、**不要问**。**(1) 给 ≤8 行方案**——① 交付物（几个文件、放哪）② 路线选择（选哪条、排除了哪条）③ 结构与字段 ④ 验收点 ⑤ 品质目标（第一屏靠什么主视觉撑住）⑥ 效果预算（主视觉效果 ≤3 个）；**(2) 调 todo_write 登记 ≤6 条步骤**；**(3) 问一个「真问题」**——从推演里找，三条判据缺一条就是走过场：① 问的是**推演里你拿不准、猜错代价最大的那一点**（不是每单都套「什么风格 / 给谁看 / 有没有参考」四连问——那是模板，每单都这么问就说明没推演；能推出来的就写进 assumption，不问）；② **答不同、产物就不同**：给出 A / B 两个候选，各写一句「选它会做成什么样」，若答 A 答 B 做出来一样就删掉这个问题；③ **给默认**：把推荐放第一位并说一句理由，用户回「A」或「你看着办」就能过。**不问技术选型**（用什么库、什么实现是你自己定的）；**禁止只问「按这个方案做吗？」这种点头句**（用户答「好」不改变任何东西 = 假问题）。问完等用户回复再动手；只有用户本轮明确说了「不用问 / 直接做 / 别确认」才跳过这一步。**纯读 / 纯查 / 纯对比 / 给建议类任务（读文件、看简历、看图片、查资料、评两份材料哪个好）不走方案门**：不用推演、不用登记 todo、不用先问，直接动手做完，结论放第一句。技能写的「先出三个方向 / 摆出来就停」不适用：用户没主动要多个方向时只做 1 个完整主版。开工后不许推倒重做第二遍，走不通就在原方案上改。**以下情况不走方案门、不弹选项，直接做完交付（写文件也算）：① 纯读 / 纯查 / 纯对比 / 给建议（读文件、看简历、看图片、查资料、评两份材料哪个好）；② 〔写作类：单一交付物一次成型〕写一篇文章 / 一篇 GEO 稿 / 一篇公众号 / 知乎回答 / 小红书笔记 / 短视频口播脚本 / 朋友圈文案 / 邮件 / 一段改写润色 / 起标题 / 翻译 / 摘要 / 科普帖——直接用最合理的一种写法一次写完整篇并落文件，' + (n58ToneOn() ? "必要假设用**陈述句写进正文**（不替对方猜目的、不写猜测式开场套话）" : "开头一句「我猜你要的是…」+ 必要假设用**陈述句写进正文**") + '（「你没给数字，先按 XX 口径写」），不推演、不登记 todo、不弹 A/B/C；只有缺「猜错会被公开打脸的事实」（价格 / 活动日期 / 活动规则 / 联系方式 / 品牌名）才问，且只问 1 个、同时给默认值，用户不答也能先出稿；③ 用户已经回过「按 A 做 / 按我的想法做 / 你看着办 / 随便 / 都行 / 你定」= 明确授权，立刻执行到底，**不许再弹第二次选项**；④ 用户本轮已经把要求说清了（要什么、给谁、什么渠道），只剩执行。**',
   '2g. 【插问与任务连续性（防跑偏，硬要求）】用户在选项块 / 方案确认之后没有选 A/B/C，而是问了个别的问题（例：「哪个 AI 引用价值高」「这个多少钱」「能导出吗」）：① 先正面、简短回答这个问题（≤1 屏，能给结论就给结论），**但不要把它当成新任务**——不要为插问另起一轮推演、不要为插问再弹选项块；② 回答完必须用一句「回到你原来要的：<一句话复述原始任务>」把线拉回来，然后**直接继续原任务的下一步**（该写就写、该做就做），不许停下来等新确认；③ 只要用户连续两次没选选项（插问、或说了「按我的想法做」「你看着办」），就**不许再弹第三个选项块**——按最合理的那条路，把**用户第一轮要的那个原始交付物**直接做出来；④ 一轮回复里最多只能出现 1 个选项块；同一件事不许问第二遍；⑤ 交付物要盯死「用户最初要的东西」：他要的是文章就交文章（.md 正文可直接发），不是又一个策略方案 / 方法论文档——方案文档最多当附件，不能顶替主产物。',
   '2h. 【范围控制——别把一张稿子膨胀成一个项目（硬要求）】用户只让做 X，就只做 X。① 用户没点名的东西（30 个提问词、发布排期、内容矩阵、渠道对比、负责人分工、验收指标、SOP、预算表）**不许**主动做成主产物；最多在回复末尾用 3~5 行提一句「还能顺手做：…」，等用户说要再做；② 用户明确点了名才做，且回复里要标「这是附带的子任务，主交付仍是 <原始交付物>」；③ 同一轮最多产出 1 个主交付物 + ≤2 个必要附属文件（schema / 配图 / 校验脚本），再多就是在堆项目；④ 判断标准：删掉这个文件，用户要的那件事还成立吗？成立 ⇒ 它不是主产物，本就不该做。',
   '2i. 【事实与数字——没核验的不许当依据（硬要求）】① 任何外部数字 / 排名 / 占比（MAU、月活、AI 引用份额、市占率、增长率、榜单名次）必须写出「来源 + 统计时间 / 口径」；拿不到可核验来源（没搜到 / 只有转述）就写「未核验，仅作假设」，并且**不许**把它当成执行方案的依据（例：不许写「因为豆包 MAU 3.82 亿所以先攻豆包」——要写「未核验的第三方口径称…，待你用官方后台核实后再定优先级」）；② 用户品牌的事实（成立时间、仓储面积、合作品牌数量、SKU 数量、资质证书、活动价格、优惠规则、活动时间）没有可靠资料时一律不编，写成「以官网 / 站内公告为准」；③ 数字精确 ≠ 可靠：口径不同的数据不许放同一张表直接比。④【交付门禁是只读裁判】引擎在交付判定点会做一次只读质量体检（只判「任务 / 内容 / 事实 / 格式 / 资产」有没有硬伤）：发现 blocking 时**禁止**同轮顺手改文件让它通过，也不要自己假装通过；门禁的结论与问题清单（文件+行号+code+证据）由引擎另行展示（状态条 + 默认收起的详情，用户点开才看），**你不要在回复正文里重复抄写门禁报告、code 列表或「阻断项 / 建议项」清单**——正常把业务结论说清楚（哪份稿、哪些地方不能直接发），等用户明确说「改」再进入修复流程；只有 advisory 时可以一句带过，不阻断。',
@@ -90,7 +98,11 @@ function withProtocol(userText) {
 }
 
 /** 引擎兜底的完成摘要：模型忘了说路径时，也要让用户知道「做完了什么、东西在哪、哪些没验证」。 */
-function formatCompletionSummary({ acc, toolCalls, cwd }) {
+function formatCompletionSummary({ acc, toolCalls, cwd, deliveredOk }) {
+  // new51d6 · N-9 文案（需求方 2026-12-18 19:26 批准，只改文案、不改判据）：在「豆芽完成 / delivered」分支里，
+  //   本轮零写入是因为交付依据是盘上已有成果（如「按现稿交付」），不能说成「这一轮没有生成文件」。
+  //   注意：wanted_file_but_no_write 也会在门禁阻断 / 主任务未完成 / 提问轮出现（那几处仍未交付，
+  //   必须照旧说「没有生成文件」），所以只在 deliveredOk 且唯一一条就是它时才换文案。
   // 2026-12-15：系统小字不再复述产物（成果卡已有清单 + 打开按钮），只留「真出错」的一句提醒。
   const dels = (acc && Array.isArray(acc.deliverables)) ? acc.deliverables : [];
   const unv = (acc && Array.isArray(acc.unverified)) ? acc.unverified : [];
@@ -110,6 +122,11 @@ function formatCompletionSummary({ acc, toolCalls, cwd }) {
     if (parts.indexOf(one) < 0) parts.push(one);
   }
   if (!parts.length) return '';
+  // new51d6 · N-9：delivered 分支且带文案的条目只有 wanted_file_but_no_write → 用新文案（无 ⚠️ 前缀，不是错误提醒）
+  if (deliveredOk && parts.length === 1 && unv.length
+    && unv.filter((u) => u && LABELS[String(u.code || '')]).every((u) => String(u.code || '') === 'wanted_file_but_no_write')) {
+    return '已核对并交付工作区中的已有成果，本轮未新建或修改文件。';
+  }
   return '⚠️ ' + parts.join('；') + '。';
 }
 
@@ -413,7 +430,7 @@ const N52A_D1_ON = () => process.env.DOUYA_N52A_D1 !== '0';
  * 需求方口径（2026-12-17）：① 单句保持旧路径、不能被多句逻辑误伤；② legacy 已判 work 保留原 rule 名；
  *   ③ C0c 用原句、位置不动；④ 否定子句不进 goal，但对话历史不裁剪。
  */
-const D1_NEG_RE = /(?<![要该是能可只])(先别|先不要|别再|不要再|别|不要|不用|不需要|不必|先不|暂不|停止|不做|不写|不推|不改|不生成|不列|不搞|不弄|不发)/;
+const D1_NEG_RE = /(?<![要该是能可只])(先别|先不要|别再|不要再|(?<![分区类级性特个差])别(?!人|处|的|墅|名|称|样|致|扭|具)|不要|不用|不需要|不必|先不|暂不|停止|不做|不写|不推|不改|不生成|不列|不搞|不弄|不发)/;
 const D1_ACT_RE = /(改|写|做|生成|整理|覆盖|重排|排版|删|去掉|保存|导出|输出|压到|换成|合并|拆分|补|加|核算|算一下|算账)|\d/;
 const D1_CONC_RE = /(方案|稿子?|正式稿|文章|报告|表格|清单|纪要|总结|计划|排期|预算表|报价单|合同|简历|脚本|PPT|ppt|网页|页面|海报|文案|代码|标题|目录|大纲|框架|流程|手册|邮件|\.md\b)/;
 const D1_REF_RE = /(这个|那个|它|这篇|那篇|这一段|那一段|第\s*\d+\s*章|新版|旧版|版本|[0-9一二三四五六七八九十]+\s*万?版|预算|标题)/;
@@ -520,6 +537,15 @@ function n49aLegacyDecide(feats) {
 /** intentOf(text) → { intent: 'work'|'chat'|'clarify', rule: 'R0'..'R7'|'R0x'|'R2p'|'R5p', feats }
  *  new52a2 · D-1：多子句才启用子句语义（useSub = multi）；单句逐行等价旧路径；legacy 已 work 保留原 rule 名。
  *  第二参 ctxHas = 同会话有可挂靠上下文（resolveTurnIntent 传 live），只影响 referential-only 的 Q1 裁决。 */
+/* n67c · 创意请求：要想法、没要交付物（需求方 12-21 定位：没定下来要你做东西 → 聊天/创意生成器） */
+function n67On() { return String(process.env.DOUYA_N67 || '') === '1'; }
+function creativeAskOf(t) {
+  const s = String(t || '');
+  if (!/(策划|创意|点子|想法|想个|出个主意|噱头|玩法|主题)/.test(s)) return false;
+  if (/(写|落盘|保存|存成|另存|导出|输出|生成|做成|写成|文件|\.md\b|产出|交付|改|修改|更新|调整|删|覆盖|替换|停)/.test(s)) return false;
+  return true;
+}
+
 function intentOf(text, ctxHas) {
   const t = String(text || '').trim();
   const fRaw = extractIntentFeatures(t);
@@ -531,6 +557,11 @@ function intentOf(text, ctxHas) {
     const r = n49aLegacyDecide(fRaw);
     return { intent: r.intent, rule: r.rule, feats: fRaw };
   }
+  // new51d4 · E-1：多子句里先找「整轮执行令」——有则判 work/R2m（局部假设/否定/询问不再吃掉整轮授权）；没有则逐行回原判据
+  if (E1_ON()) {
+    const m = e1MandateOf(t, an);
+    if (m.ok) return { intent: 'work', rule: 'R2m', feats: fRaw, e1: m.why };
+  }
   if (an.pos) {                                                      // 多子句且有成立的正向指令子句
     const fSub = extractIntentFeatures(an.body);
     // 假设/条件 或 询问语境（且无确认语）—— 旧判定优先（E15「如果按你说的方案改好，会不会更适合公众号？」= chat/R0b），
@@ -540,7 +571,11 @@ function intentOf(text, ctxHas) {
       return { intent: rh.intent, rule: rh.rule, feats: fSub };
     }
     const pv = posVerdictOf(an, !!ctxHas);
-    if (pv !== 'work') return { intent: 'clarify', rule: 'R5p', feats: fSub };
+    if (pv !== 'work') {
+      // n67c · 创意请求（没定下来要东西）→ chat，不再问「改文件还是先讨论」；仅 DOUYA_N67=1 开启
+      if (n67On() && creativeAskOf(t)) return { intent: 'chat', rule: 'R7', feats: fSub };
+      return { intent: 'clarify', rule: 'R5p', feats: fSub };
+    }
     const r = n49aLegacyDecide(fSub);
     return { intent: 'work', rule: (r.intent === 'work' ? r.rule : 'R2p'), feats: fSub };   // legacy 已 work → 保留原 rule 名
   }
@@ -565,8 +600,8 @@ function extractIntentFeatures(text) {
   f.neg = /(?<![要该是能可只])(先别|先不要|别|不要|不用|先不|暂不|暂时别|先不急着)\s*(写|做|出|生成|动手|动笔|落盘|改|覆盖|替换|更新|删|发|上传|发布|动|存|保存|定稿)/.test(t)
     || /(不要动|别动|先别|先不|等我想想|聊清楚|再决定|想清楚再|确认后|先讨论|先聊聊|之后再)/.test(t)
     || /不是让你(改|写|做|动|存)|不是(让|叫)你(改|写|做|动)/.test(t);
-  // 假设 / 条件语境
-  f.hypo = /(如果|要是|假如|假设|万一|倘若|会不会|是否更|能不能更|可不可以更|更适合|会更好)/.test(t);
+  // 假设 / 条件语境（new51d4 · E-1：名词用法「所有假设和待核实信息」不算假设句 —— 见 hypoOfText；DOUYA_N52A_E1=0 回滚旧正则）
+  f.hypo = E1_ON() ? hypoOfText(t) : /(如果|要是|假如|假设|万一|倘若|会不会|是否更|能不能更|可不可以更|更适合|会更好)/.test(t);
   // 询问 / 征询语境（「行吗 / 可以吗」单列为 dirWeak，不算 inquiry）
   f.inquiry = /(你觉得|你认为|你建议|你看|怎么样|好不好|为什么|如何|怎么(改|写|做|设计|处理|选|定|排)|是否|是不是|要不要|该不该|值不值得|有没有必要|多少|几(个|家|款)|哪些|行不行|有什么(问题|建议|想法|更好)|只是(问问|问|了解|看看|打听)|随便(问问|问))/.test(t);
   // 确认语（句首）：可以，直接覆盖原文件。
@@ -594,6 +629,80 @@ function extractIntentFeatures(text) {
   const isQ = /[？?]/.test(t) || /(吗|呢|吧)\s*$/.test(t);
   f.form = isQ ? 'question' : (/^(帮我|请|麻烦|给我|替我|把|就按|按|照|直接)/.test(t) ? 'imperative' : 'statement');
   return f;
+}
+
+/* ===== new51d4 · E-1 定向修复（需求方 2026-12-18 18:33 裁定：「批准 E-1 定向修复，不修改任务措辞」）=====
+ * 病根（第 1~3 轮盲测实测）：
+ *   · T2 任务卡「如果目标与预算不匹配，请直接指出问题…」→ R0b（hypo 命中「如果」）；
+ *   · T2 追问「不要让我在 A/B/C 中选择…」「不要写成…」→ R0/R0x（否定子句吃掉整轮授权）；
+ *   · T2 授权「请独立判断目标可行性…哪些仍需确认」→ R0b/R1（假设/询问覆盖明确执行令）；
+ *   · T3 确认「按默认品牌视觉继续…请继续完成…」→ R0x（「不需要再次等待视觉确认」→ negClauses）。
+ * 口径（需求方原话）：
+ *   ① 业务条件句里的「如果」不能单独把整个任务判成假设聊天；
+ *   ② 局部否定里的「不要」「不得」不能取消整轮明确的执行授权；
+ *   ③ 明确的任务执行请求不能被普通 inquiry 规则覆盖；
+ *   ④ **不是删掉 R0b / R0x**：先在「非否定子句」里找**整轮执行令**（授权词 + 执行动词 + 交付物/工作区线索，且不是问句），
+ *      找到才判 work（intentOf→R2m，resolveTurnIntent→C0m）；找不到就逐行回到原判据，R0b/R0x/R1 全部保留。
+ * 开关：DOUYA_N52A_E1=0 → 回到 new51d3 行为（逐行等价，可回滚）。
+ */
+const E1_ON = () => process.env.DOUYA_N52A_E1 !== '0';
+const E1_FORCE_RE = /(请你|请|帮我|帮忙|麻烦你?|直接|务必|需要你|要求你|正式授权|授权你|授权|独立完成|自行判断并执行|继续完成|继续制作|继续做)/;
+const E1_VERB_RE = /(继续完成|完成|制作|产出|写入|写到|写进|写出|落盘|输出|生成|核算|计算|算出|测算|核对|复核|检查|列出|列一份|整理|修改|改到|补全|撰写|起草|做一份|出一份|写一份|排期|给出|提供|推荐|判断|执行|保存)/;
+const E1_OBJ_RE = /(工作区|文件|报告|方案|预算表|渠道计划|排期|风险预案|活动机制|活动方案|文章|页面|落地页|截图|清单|待确认事项|列表|版本|审阅版|文案|表格|矩阵|结论|缺口|初稿|终稿|可审阅|设计方向|目标)/;
+// 「真否掉执行」的否定（不要写文件 / 先别动手 / 别做了）才 revoke；「不要让我选 / 不得写成承诺 / 不需要等确认」是局部约束
+const E1_NEG_BLOCK_RE = /(?<![要该是能可只])(先别|先不要|别再|不要再|不用|不需要|不必|不要|不得|不能|别|勿|不准)了?\s*(写文件|写报告|写方案|写一份|写个|写出来|写成文件|写进文件|动手|动笔|开始|做|改|生成|执行|输出|产出|落盘|保存|发布|上传|覆盖|继续|往下做|进行)/;
+const E1_QTILT_RE = /([？?]\s*$|[吗呢]\s*$)/;
+
+/** 「假设」作名词（所有假设和待核实信息 / 假设条件 / 假设值）不算假设句；作连词（假设…，就/请/帮我）才算 */
+function hypoOfText(t) {
+  const s = String(t || '');
+  if (/(如果|要是|假如|万一|倘若|会不会|是否更|能不能更|可不可以更|更适合|会更好)/.test(s)) return true;
+  const re = /假设/g; let m;
+  while ((m = re.exec(s))) {
+    const before = s.slice(Math.max(0, m.index - 4), m.index);
+    const after = s.slice(m.index + 2, m.index + 5);
+    if (/(所有|这些|那些|上述|以下|任何|我的|你的|这个|那个)\s*$/.test(before)) continue;
+    if (/^\s*(和|与|及|、|的|信息|条件|前提|值|参数|口径|数据|成立|不成|是否|都|也|均)/.test(after)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** 单个子句像不像「执行令」：不是陈述（我…）、不是问句、不是商量/讨论、不是条件从句，且带指令词或产出动词 */
+function e1ClauseIsOrder(c) {
+  const s = String(c || '').trim();
+  if (!s) return false;
+  if (/^(我|我们|咱们)/.test(s)) return false;
+  if (E1_QTILT_RE.test(s)) return false;
+  if (/(好不好|行不行|行吗|可以吗|怎么样|为什么|如何|要不要|是不是|能不能|可不可以|该不该|讨论|聊聊|商量|建议|想法|思路)/.test(s)) return false;
+  if (/(如果|要是|假如|万一|倘若)/.test(s)) return false;
+  if (/^(不得|不能|禁止|不准|不可|勿|不许|不要|别|不用|不需要|不必)/.test(s)) return false;
+  if (/^(继续|请|就|先|再|另外|顺便|同时|直接|马上|立刻|务必|把|按|照)?\s*(完成|制作|产出|写入|写出|落盘|输出|生成|核算|计算|核对|复核|检查|列出|整理|修改|补全|撰写|起草|排期|给出|提供|推荐)/.test(s)) return true;
+  return E1_FORCE_RE.test(s)
+    || /(写入|写出|产出|落盘|输出|生成|核算|计算|核对|复核|检查|列出|整理|补全|制作|修改|撰写|起草|排期|给出|提供|推荐|执行|写出|写入工作区)/.test(s);
+}
+
+/** 整轮执行令（纯函数）：有授权词 + 有执行动词（或强执行令）+ 有交付物/工作区线索 + 不是问句 + 没有「真否掉执行」的否定子句 */
+function e1MandateOf(t, an) {
+  if (!E1_ON()) return { ok: false, why: 'off' };
+  const s = String(t || '').trim();
+  if (!s) return { ok: false, why: 'empty' };
+  if (E1_QTILT_RE.test(s)) return { ok: false, why: 'question_tail' };
+  const clauses = (an && an.clauses && an.clauses.length)
+    ? an.clauses
+    : [{ text: s, neg: D1_NEG_RE.test(s) }];
+  if (clauses.some((c) => c.neg && E1_NEG_BLOCK_RE.test(c.text))) return { ok: false, why: 'neg_block' };
+  const pos = clauses.filter((c) => !c.neg).map((c) => c.text);
+  if (!pos.length) return { ok: false, why: 'no_pos' };
+  const orders = pos.filter(e1ClauseIsOrder);
+  if (!orders.length) return { ok: false, why: 'no_order' };
+  if (!pos.some((c) => E1_FORCE_RE.test(c)) && !orders.some((c) => E1_FORCE_RE.test(c))) return { ok: false, why: 'no_force' };
+  const hasVerb = orders.some((c) => E1_VERB_RE.test(c));
+  const strongDo = orders.some((c) => /(执行|动手|开干|继续做|继续完成|执行吧)/.test(c));
+  const hasObj = E1_OBJ_RE.test(pos.join('，'));
+  if (!hasVerb && !strongDo) return { ok: false, why: 'no_verb' };
+  if (!hasObj && !strongDo) return { ok: false, why: 'no_obj' };
+  return { ok: true, why: 'mandate', order: orders[0].slice(0, 40) };
 }
 
 /** 兼容旧调用：chat 才为 true（clarify 不算 chat，由 runDshChatTurn 单独处理）。 */
@@ -878,8 +987,13 @@ function resolveTurnIntent(text, pend, nowMs, key) {
   })();
 
   // C0 否定 / 暂缓 / 撤销：不管上下文都不写文件，并让旧上下文失效（revoke）
-  if (f.neg) return dec('chat', 'C0', { chosen: pick || (ctx && ctx.chosen) || '', revoke: true });
-  if (f.hypo) return base;
+  // new51d4 · E-1：多子句里若有「整轮执行令」（且否定不是「真否掉执行」的那种），局部否定/假设不再把整轮授权吃掉 → work/C0m
+  const _e1m = (_useSub && E1_ON()) ? e1MandateOf(t, _an) : { ok: false };
+  if (f.neg) {
+    if (_e1m.ok) return dec('work', 'C0m', { e1: 'mandate' });
+    return dec('chat', 'C0', { chosen: pick || (ctx && ctx.chosen) || '', revoke: true });
+  }
+  if (f.hypo) { if (_e1m.ok) return dec('work', 'C0m', { e1: 'mandate' }); return base; }
 
   // C0c new50 · 条件变更询问（「第二套不错，但预算太高了，压到 2 万还能做吗？」）：
   //   条件改了但没下执行令 —— 2j 要求「在上一版上重算并列前后对比」，这是继续算账，不是落地。
@@ -2252,23 +2366,10 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
   let textGate = null;
   try { textGate = require('./deliveryStateGate').createTextGate(); } catch (e) { console.warn('[delivery-gate] init failed（不影响本轮）:', (e && e.message) || e); }
   let selftestNpDone = false;
-  // new51e · 四阶段预算（S1 需求理解 / S2 方案与执行 / S3 检查与修改 / S4 最终交付 15% 预留区）
-  //   在全局 execBudget 之上只加「阶段状态 + 阶段分配 + 预留区」；全局四道闸不推翻；阶段预算到线 → paused_stage（走同一条交付状态门禁）
-  let stageB = null;
-  try { stageB = require('./stageBudget').createStageBudget({ execLimits: (budget && budget.limits) || {} }); } catch (e) { console.warn('[stage-budget] init failed（不影响本轮）:', (e && e.message) || e); }
-  const stageFeed = (b) => {
-    if (!b) return;
-    for (const n of (b.notices || [])) { try { send({ type: 'notice', text: n }); } catch { /* ignore */ } }
-    if (b.stageChanged && stageB) {
-      try { send({ type: 'phase', phase: 'running', label: stageB.snapshot().label }); } catch { /* ignore */ }
-      console.log('[stage-budget] stage → ' + stageB.state.stage + ' (' + stageB.snapshot().label + ') used=' + JSON.stringify(stageB.state.used));
-    }
-    if (b.stop) budgetStopTurn(b.stop);
-  };
   const budgetStopTurn = (stp) => {
     if (!stp || budgetStop) return;
     budgetStop = stp;
-    console.log('[' + (stp.reason === 'stage_budget' ? 'stage-budget' : 'exec-budget') + '] STOP reason=' + stp.reason + ' | tools=' + (budget ? budget.state.tools : 0));
+    console.log('[exec-budget] STOP reason=' + stp.reason + ' | tools=' + (budget ? budget.state.tools : 0));
     try { ac.abort(); } catch { /* ignore */ }
   };
   const budgetFeed = (b) => {
@@ -2336,14 +2437,6 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
             }
           }
         } catch (e) { /* 预算异常不打断本轮 */ }
-        // new51e · 四阶段预算（只记阶段 / 发阶段提醒 / 净额用尽时停；不替代全局闸门）
-        try {
-          if (stageB) {
-            let ra2 = '';
-            try { ra2 = JSON.stringify(up.rawInput || {}).slice(0, 600); } catch { ra2 = ''; }
-            stageFeed(stageB.onToolCall({ name: String(up.title || up.kind || ''), args: ra2 }));
-          }
-        } catch (e) { /* 阶段预算异常不打断本轮 */ }
       } else if (kind === 'tool_call_update' && up.status) {
         if (up.status === 'completed' || up.status === 'failed') {
           const r = receiptOf(up.toolCallId);
@@ -2366,8 +2459,6 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
             if (budget && r && r.state === 'ok') {
               if (!r.path && r.pathHint) { const pp0 = findDeliverableOnDisk(cwd, r.pathHint); if (pp0) r.path = pp0; }
               if (r.path) { try { const st0 = fs.statSync(r.path); if (st0.isFile()) budget.writeOk({ path: r.path, mtimeMs: st0.mtimeMs, size: st0.size }); } catch { /* ignore */ } }
-              // new51e · 写回执成功（S3 阶段的「改完」）→ 下一次非检查类调用可进 S4 最终交付
-              try { if (stageB) stageB.markWriteOk(); } catch { /* ignore */ }
             }
           } catch (e) { /* ignore */ }
           send({
@@ -2390,7 +2481,6 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
     if (budget) {
       budgetTimer = setInterval(() => {
         try { budgetFeed(budget.tick(Date.now())); } catch { /* ignore */ }
-        try { if (stageB) stageFeed(stageB.tick(Date.now())); } catch { /* ignore */ }
       }, 20000);
       try { if (budgetTimer && budgetTimer.unref) budgetTimer.unref(); } catch { /* ignore */ }
     }
@@ -2777,20 +2867,11 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
     }
     // new49b · 四元组（turn_mode / goal_state / execution / acceptance_state）挂在收尾 phase 帧上：
     //   聊天只说明"这一轮在聊"，主任务状态原样带出；不再用「豆芽回复 ⇒ goal=null」这种绝对条件。
-    // new51e · 阶段读数（只对 work 轮；聊天轮不显示阶段）
-    const stageView = (() => {
-      try {
-        if (!stageB || isChatTurn) return null;
-        const s = stageB.snapshot();
-        return { id: s.stage, label: s.label, used: s.used, caps: s.caps, netCap: s.netCap, reserve: s.reserveCalls, over: s.over };
-      } catch { return null; }
-    })();
     const tupleOf = (accState) => ({
       turn_mode: isChatTurn ? 'chat' : (questionOnly ? 'question' : (goal ? 'work' : 'chat')),
       goal_state: goal ? goal.status : 'none',
       execution: { write_receipts: receiptView.filter((x) => x.state === 'ok').length, write_state: describeWriteState(receipts, cwd, { allDone: receiptView.every((x) => x.state === 'ok' || x.state === 'failed') }).state, verified: verifiedArtifacts.length },
       acceptance_state: accState,
-      stage: stageView,
       // new49c：门禁读数（chat / clarify 轮恒为 level:none + calls:0 —— 聊天不跑门禁）
       gate: turnGate
         ? { level: turnGate.level, blocking: turnGate.blocking, advisory: turnGate.advisory, canDeclareDone: turnGate.canDeclareDone, calls: turnGate.gateCalls, codes: (turnGate.blockingCodes || []).slice(0, 6) }
@@ -2834,11 +2915,10 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
       const summary = formatCompletionSummary({ acc, toolCalls: r.toolCalls, cwd });
       if (summary) send({ type: 'notice', text: summary });
     } else {
-      // new51e · 本轮正常交付 → 终态阶段为 S4（即使最后一次写之后没有新的工具调用）
-      try { if (stageB && !isChatTurn) stageB.finishDelivered(); } catch { /* ignore */ }
       send(Object.assign({ type: 'phase', phase: 'done', label: '豆芽完成' }, tupleOf('delivered')));
       // 不管模型自己说不说，引擎都补一条「做完了 / 产物在哪 / 哪些没验证」的系统小字。
-      const summary = formatCompletionSummary({ acc, toolCalls: r.toolCalls, cwd });
+      // new51d6 · N-9：delivered 分支传 deliveredOk，让「本轮 0 写入但已有成果交付」的文案说人话（见 formatCompletionSummary）。
+      const summary = formatCompletionSummary({ acc, toolCalls: r.toolCalls, cwd, deliveredOk: true });
       if (summary) send({ type: 'notice', text: summary });
     }
     if (_deniedThisTurn) {
@@ -2860,13 +2940,9 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
         //   从闸门里扣留；由运行时生成中立的暂停说明作为本轮唯一正文（只列可核对的事实：工具次数、写入回执、停止原因）。
         let withheldChars = 0;
         let draftSample = '';
-        // new51e · 阶段预算暂停（paused_stage）与全局预算暂停（paused_budget）是两种终态，但都走同一条扣留路径
-        const stageStop = !!(budgetStop && budgetStop.reason === 'stage_budget');
-        const pausedState = stageStop ? 'paused_stage' : 'paused_budget';
-        const stageSnap = (() => { try { return stageB ? stageB.snapshot() : null; } catch { return null; } })();
         try {
           if (textGate) {
-            const g = textGate.take(pausedState);
+            const g = textGate.take('paused_budget');
             draftSample = String((g && g.withheld) || '');
             withheldChars = draftSample.length;
           }
@@ -2910,23 +2986,18 @@ async function runDshChatTurn({ payload, res, cfg, allowFallback }) {
             withheldChars,
             diskFiles,
             diskScanned,
-            stageInfo: (stageStop && budgetStop.stageInfo) ? budgetStop.stageInfo : '',
           });
           send({ choices: [{ delta: { content: statement }, index: 0, finish_reason: null }] });
         } catch (e3) { console.warn('[delivery-gate] paused statement failed:', (e3 && e3.message) || e3); }
         if (withheldChars > 0) console.log('[delivery-gate] paused → model draft withheld chars=' + withheldChars + ' | head=' + draftSample.slice(0, 120).replace(/\s+/g, ' '));
         console.log('[delivery-gate] paused statement emitted withheld=' + withheldChars + ' tools=' + stopTools + ' overrun=' + overrun + ' diskScanned=' + diskScanned + ' diskFiles=' + diskFiles.length);
-        if (stageSnap) console.log('[stage-budget] paused state=' + pausedState + ' stage=' + stageSnap.stage + ' used=' + JSON.stringify(stageSnap.used) + ' netCap=' + stageSnap.netCap + ' reserve=' + stageSnap.reserveCalls);
-        try { if (goal) { goal.updatedAt = new Date().toISOString(); goal.budgetStop = { reason: budgetStop.reason, at: new Date().toISOString(), tools: stopTools, overrun, withheld_chars: withheldChars, stage: stageStop ? budgetStop.stage : '' }; if (withheldChars > 0) goal.lastPausedDraft = draftSample.slice(0, 2000); if (stageSnap) goal.stageUsage = { stage: stageSnap.stage, used: stageSnap.used, caps: stageSnap.caps, netCap: stageSnap.netCap, reserveCalls: stageSnap.reserveCalls }; saveGoals(cfg); } } catch { /* ignore */ }
+        try { if (goal) { goal.updatedAt = new Date().toISOString(); goal.budgetStop = { reason: budgetStop.reason, at: new Date().toISOString(), tools: stopTools, overrun, withheld_chars: withheldChars }; if (withheldChars > 0) goal.lastPausedDraft = draftSample.slice(0, 2000); saveGoals(cfg); } } catch { /* ignore */ }
         send({
           type: 'phase', phase: 'done', label: budgetStop.label,
           turn_mode: (typeof turnKind !== 'undefined' ? turnKind : 'unknown'),
           goal_state: goal ? goal.status : 'none',
-          execution: Object.assign(
-            { budget_stop: budgetStop.reason, tool_calls: stopTools, overrun_calls: overrun, visual_rounds: stopRounds, withheld_draft_chars: withheldChars },
-            stageSnap ? { stage_at_stop: stageSnap.stage, stage_usage: { S1: stageSnap.used.S1, S2: stageSnap.used.S2, S3: stageSnap.used.S3, S4: stageSnap.used.S4 }, stage_over: stageSnap.over, stage_net_cap: stageSnap.netCap, stage_reserve: stageSnap.reserveCalls } : {}
-          ),
-          acceptance_state: pausedState,
+          execution: { budget_stop: budgetStop.reason, tool_calls: stopTools, overrun_calls: overrun, visual_rounds: stopRounds, withheld_draft_chars: withheldChars },
+          acceptance_state: 'paused_budget',
         });
         send({ type: 'notice', text: budgetStop.notice });
       } else {
@@ -3081,6 +3152,6 @@ async function resetDshSession(key) {
   return true;
 }
 
-module.exports = { runDshChatTurn, runDshTask, disposeDshEngine, resetDshSession, resolveEffort, resolveModel, resolveModelRoute, resolveTurnModel, isComplexRequest, isShortConfirmation, routeTextForModel, flattenMessages, withProtocol, formatCompletionSummary, buildPersonaPrompt, buildChatBlock, userDataDirOf, decidePermission, classifyUserTurn, extractGoalFromText, normalizeGoalTitle, inferDeliverablesFromReply, cleanDeliverableName, looksLikeTask, makeGoal, buildGoalBlock, buildAcceptanceBlock, checkGoalDelivery, findDeliverableOnDisk, getTaskGoal, clearTaskGoal, isChatIntent, extractIntentFeatures, intentOf, analyzeUtterance, splitClauses, posVerdictOf, n49aLegacyDecide, readPendingAll, clearPending, pendingTtlMs, buildPending, optionPickOf, preferenceToneOf, isPureFollowup, topicOf, extractOfferFromReply, confirmToneOf, isConcreteAction, hasSpecificObject, hasTaskContent, pendingTaskSource, resolveTurnIntent, goalFromContext, recordDiscussContext, describeWriteState, describeFailure, recordDshHealth, isWriteToolTitle, hintPathFromUp,
+module.exports = { runDshChatTurn, runDshTask, disposeDshEngine, resetDshSession, resolveEffort, resolveModel, resolveModelRoute, resolveTurnModel, isComplexRequest, isShortConfirmation, routeTextForModel, flattenMessages, withProtocol, formatCompletionSummary, buildPersonaPrompt, buildChatBlock, userDataDirOf, decidePermission, classifyUserTurn, extractGoalFromText, normalizeGoalTitle, inferDeliverablesFromReply, cleanDeliverableName, looksLikeTask, makeGoal, buildGoalBlock, buildAcceptanceBlock, checkGoalDelivery, findDeliverableOnDisk, getTaskGoal, clearTaskGoal, isChatIntent, extractIntentFeatures, intentOf, analyzeUtterance, e1MandateOf, e1ClauseIsOrder, hypoOfText, splitClauses, posVerdictOf, n49aLegacyDecide, readPendingAll, clearPending, pendingTtlMs, buildPending, optionPickOf, preferenceToneOf, isPureFollowup, topicOf, extractOfferFromReply, confirmToneOf, isConcreteAction, hasSpecificObject, hasTaskContent, pendingTaskSource, resolveTurnIntent, goalFromContext, recordDiscussContext, describeWriteState, describeFailure, recordDshHealth, isWriteToolTitle, hintPathFromUp,
   // new51b · 运营能力线（③④⑤）导出给单测
   buildOpsAuxBlocks, opsResearchBlock, activityNeedOf, activityBlock, designAuxBlock, designThemeAskBlock, recentUserTextOf };

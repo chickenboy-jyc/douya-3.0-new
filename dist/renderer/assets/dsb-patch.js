@@ -3158,3 +3158,101 @@
   if (document.body) start();
   else window.addEventListener("DOMContentLoaded", start);
 })();
+
+
+/* ════ [fix-2026-12-22 第十七批] ① Ctrl+V 粘贴截图 → 附件  ② 助手回复下方「复制」按钮 ════
+   ① 粘贴：聊天输入框（TextArea，data-home-ask="input"）原本既没有前端 onPaste，主进程也没引
+      clipboard。包内对 TextArea 补了 onPaste → 调这里 window.__douyaPaste(ev, mS)：只有剪贴板里
+      确为图片时才 preventDefault，然后经 window.api.saveClipboardImage()（主进程 clipboard.readImage()
+      → 落 %TEMP%/douya-clipboard/paste-*.png）拿路径，交回包内原生 mS() 追加附件 —— 与「上传选图 /
+      拖图进窗」完全同一条路。纯文字粘贴不拦，走默认行为。
+   ② 复制：助手消息（.msg.assistant > .msg-asst-col）原来只有「正文 + 失败块 + 思考过程」，
+      没有任何操作栏。这里用 MutationObserver 给每条助手回复的列底部挂一个「复制」小按钮，
+      取 .msg-bubble 的 innerText（渲染后纯文本，不含 ** / # 等 Markdown 标记）。
+   两件事都只写 DOM / 走既有 IPC，不碰引擎、不碰发送链路；删掉本段即回退。 */
+(function () {
+  // ---- ① 粘贴截图 ----
+  window.__douyaPaste = function (ev, addFiles) {
+    try {
+      var cd = ev && ev.clipboardData;
+      var items = cd && cd.items ? Array.prototype.slice.call(cd.items) : [];
+      var hasImg = false;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i] && items[i].kind === "file" && /^image\//i.test(items[i].type || "")) { hasImg = true; break; }
+      }
+      if (!hasImg) return; // 纯文字粘贴：放行默认行为
+      ev.preventDefault();
+      var api = window.api;
+      if (!api || typeof api.saveClipboardImage !== "function") {
+        console.warn("[dsb-paste] 主进程还没有 saveClipboardImage 通道，需更新客户端");
+        return;
+      }
+      api.saveClipboardImage().then(function (res) {
+        if (res && res.ok && res.path) { try { addFiles([res.path]); } catch (e) {} }
+        else console.warn("[dsb-paste] 剪贴板图片没存下来：", res);
+      }).catch(function (e) { console.warn("[dsb-paste] 异常：", e); });
+    } catch (e) { console.warn("[dsb-paste] 异常：", e); }
+  };
+
+  // ---- ② 助手回复「复制」按钮 ----
+  var COPY_CSS = '.dsb-copy-btn{display:inline-block;margin:2px 2px 0 0;padding:1px 10px;font-size:12px;line-height:18px;'
+    + 'color:var(--text-dim,#8a8f98);background:transparent;border:1px solid var(--border,rgba(0,0,0,.14));border-radius:6px;'
+    + 'cursor:pointer;align-self:flex-end;opacity:.78;transition:opacity .12s}'
+    + '.dsb-copy-btn:hover{opacity:1;color:var(--text,#1f1e1d);border-color:var(--border-strong,rgba(0,0,0,.28))}'
+    + '.dsb-copy-btn.done{color:var(--green,#3a9e58);border-color:var(--green,#3a9e58)}';
+  function ensureCss() {
+    if (document.getElementById("dsb-copy-style")) return;
+    var st = document.createElement("style");
+    st.id = "dsb-copy-style";
+    st.textContent = COPY_CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function copyPlain(text) {
+    function legacy() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+        document.body.appendChild(ta); ta.select();
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta); return ok;
+      } catch (e) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, legacy);
+    }
+    return Promise.resolve(legacy());
+  }
+  function attachCopyBtn(col) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dsb-copy-btn";
+    btn.textContent = "复制";
+    btn.title = "复制这条回复的纯文本";
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      var b = col.querySelector(":scope > .msg-bubble");
+      var t = b ? String(b.innerText || "") : "";
+      if (!t.trim()) return;
+      copyPlain(t).then(function (ok) {
+        btn.textContent = ok ? "已复制" : "复制失败";
+        btn.classList.toggle("done", !!ok);
+        setTimeout(function () { btn.textContent = "复制"; btn.classList.remove("done"); }, 1500);
+      });
+    });
+    col.appendChild(btn);
+  }
+  function enhance() {
+    ensureCss();
+    document.querySelectorAll(".msg.assistant .msg-asst-col").forEach(function (col) {
+      if (col.querySelector(":scope > .dsb-copy-btn")) return;
+      if (!col.querySelector(":scope > .msg-bubble")) return;
+      attachCopyBtn(col);
+    });
+  }
+  var t = null;
+  function sch() { if (t) return; t = setTimeout(function () { t = null; try { enhance(); } catch (e) {} }, 150); }
+  if (document.body) sch();
+  else window.addEventListener("DOMContentLoaded", sch);
+  try { new MutationObserver(sch).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+})();

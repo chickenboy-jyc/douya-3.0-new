@@ -25,9 +25,6 @@
  */
 
 const PAUSED = 'paused_budget';
-// new51e · 阶段预算暂停（paused_stage）走同一条扣留路径：任何「预算类暂停」都不许把模型草稿当结果交付
-const PAUSED_STATES = ['paused_budget', 'paused_stage'];
-function isPausedState(s) { return PAUSED_STATES.indexOf(String(s || '')) >= 0; }
 
 /** 流式文本闸门。onText / onToolCall 返回需要放行的文字。 */
 function createTextGate() {
@@ -50,7 +47,7 @@ function createTextGate() {
   function take(state) {
     const text = st.buf;
     st.buf = '';
-    if (isPausedState(state)) return { delivered: '', withheld: text };
+    if (String(state || '') === PAUSED) return { delivered: '', withheld: text };
     return { delivered: text, withheld: '' };
   }
   /** 出错/中止等兜底：把缓冲放行（不丢模型已经写出来的内容）。 */
@@ -122,11 +119,10 @@ function buildPausedStatement(o) {
       lines.push('- 磁盘核对（按修改时间）：没有发现本轮新建或改动的文件。');
     }
   }
-  if (op.stageInfo) lines.push('- 阶段预算：' + String(op.stageInfo) + '。');
   if (reason) lines.push('- 停止原因：' + reason + '。');
   lines.push('');
   lines.push('要继续就说「继续」，我接着做；已写出的文件不会丢。');
   return lines.join('\n');
 }
 
-module.exports = { createTextGate, buildPausedStatement, PAUSED, PAUSED_STATES, isPausedState };
+module.exports = { createTextGate, buildPausedStatement, PAUSED };

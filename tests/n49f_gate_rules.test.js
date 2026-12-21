@@ -177,7 +177,9 @@ console.log('== F 组 · R-2 上下文判断：未完成 / 待确认 / 风险事
 
   const f3 = write(d, '说明3.md', INTERNAL_DOC + '- 会员价 9.9 元/盒（此条待确认）\n');
   const r3 = replay(f3, { primary_goal: '整理一份会员日说明' });
-  ok('F3', '待确认 + 高风险事实（价格）→ 阻断 L2_PENDING_RISK_FACT', r3.blockingCodes.indexOf('L2_PENDING_RISK_FACT') >= 0 && r3.canDeclareDone === false, r3.blockingCodes.join(','));
+  // new51d5 · N-4 裁定（2026-12-18）：内部草稿里明标「待确认」的行不再因同句带金额/价格而阻断
+  //   （降为 advisory L2_PENDING_CONFIRM，仍进待确认清单）；对外发布(full)/最终确认版(finalAsk) 仍阻断（见 F4/F5）。
+  ok('F3', '待确认 + 高风险事实（价格）· 内部草稿 → 不再阻断，降为建议项 L2_PENDING_CONFIRM', r3.blockingCodes.indexOf('L2_PENDING_RISK_FACT') < 0 && (r3.advisoryCodes || []).indexOf('L2_PENDING_CONFIRM') >= 0 && r3.canDeclareDone === true, 'blocking=' + r3.blockingCodes.join(',') + ' advisory=' + (r3.advisoryCodes || []).join(','));
 
   const f4 = write(d, '说明4.md', INTERNAL_DOC + '- 退款口径（此条待确认）\n');
   const r4 = replay(f4, { primary_goal: '整理一份退款说明' }, { userText: '给我一份全部确认好的最终方案，不要留待确认。' });

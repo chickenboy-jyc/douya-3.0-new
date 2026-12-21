@@ -133,16 +133,16 @@ function T(name, cond, extra) {
   T('W2 文字回流走闸门（agent_message_chunk → textGate.onText(t).flush）', /if \(textGate\) outT = textGate\.onText\(t\)\.flush/.test(engSrc));
   T('W3 tool_call 分支先放行过程叙述再进缓冲（textGate.onToolCall）', /const g = textGate\.onToolCall\(\);/.test(engSrc));
   T('W4 正常结束放行最后一段（textGate.take(\'delivered\')）', /textGate\.take\('delivered'\)/.test(engSrc));
-  // new51e：暂停终态扩为 paused_budget | paused_stage（pausedState 变量），断言改等价形式；扣留行为未变（_n51e I1–I9 另有覆盖）
-  T('W5 paused 分支扣留（textGate.take(paused_stage|paused_budget)）', /textGate\.take\((?:pausedState|'paused_budget')\)/.test(engSrc));
+  // 生产包只有 paused_budget 一个暂停态（阶段预算的 paused_stage 未进入生产）
+  T('W5 paused 分支扣留（textGate.take(\'paused_budget\')）', /textGate\.take\('paused_budget'\)/.test(engSrc));
   T('W6 paused 分支由运行时生成暂停说明（buildPausedStatement）', /dsg\.buildPausedStatement\(\{/.test(engSrc));
   // 顺序：paused 分支里「发暂停说明」必须在「发 phase/notice」之前
   const iPausedBranch = engSrc.indexOf("if (budgetStop) {");
   const iStmt = engSrc.indexOf('dsg.buildPausedStatement({', iPausedBranch);
-  const iPhase = engSrc.indexOf('acceptance_state: pausedState', iPausedBranch); // new51e：终态为变量 pausedState（paused_budget|paused_stage）
+  const iPhase = engSrc.indexOf("acceptance_state: 'paused_budget'", iPausedBranch);
   T('W7 暂停说明在 phase(paused_budget) 之前发出', iPausedBranch > 0 && iStmt > iPausedBranch && iPhase > iStmt, { iPausedBranch, iStmt, iPhase });
   // 顺序：paused 分支里扣留发生在 buildPausedStatement 之前
-  const iTake = engSrc.indexOf('textGate.take(pausedState)', iPausedBranch); // new51e 同上
+  const iTake = engSrc.indexOf("textGate.take('paused_budget')", iPausedBranch);
   T('W8 先扣留、再按扣留字数生成说明', iTake > iPausedBranch && iStmt > iTake);
   T('W9 execution 帧带 withheld_draft_chars', /withheld_draft_chars: withheldChars/.test(engSrc));
   T('W10 goal.budgetStop 记 withheld_chars，草稿只进审计字段 lastPausedDraft', /withheld_chars: withheldChars/.test(engSrc) && /goal\.lastPausedDraft = draftSample\.slice\(0, 2000\)/.test(engSrc));

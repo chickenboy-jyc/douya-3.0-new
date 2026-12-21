@@ -88,8 +88,10 @@ console.log('== new50 提示词存在性（共创分支 / 反驳与假设 / 先�
   ok('PROTOCOL 有 2k 先报文件名', /2k\. 【第一次写文件前先报文件名】/.test(proto));
   const pb = P.buildPersonaBlock({ userName: '潘一琪' });
   ok('persona 有 7b 共创场合', /7b\. \*\*new50·共创场合\*\*/.test(pb));
-  ok('persona 仍保留毒舌人设', /说话带毒舌/.test(pb));
-  ok('persona 仍保留「每轮至少真吐槽」但共创场合放宽', /每轮回复里至少能挑出一句带刺的吐槽/.test(pb) && /吐槽最多留一处/.test(pb));
+  // new51d7 · N-11 口吻定向修订（2026-12-18 20:09 批准）：默认人设从「毒舌、每轮必吐槽」改为
+  //   「直接、敢挑问题，但不表演吐槽」；DOUYA_N58_TONE=0 才回旧文案。期望按新默认改。
+  ok('persona 改为直接语气（可带一点嘴损的比喻，挑问题不是表演吐槽）', /可以直接挑明，直白、可以带一点嘴损的比喻/.test(pb) && /不是表演吐槽/.test(pb));
+  ok('persona 7b 共创场合不强制吐槽（最多一处）', /也别强制吐槽（最多一处）/.test(pb));
 }
 
 console.log('\n结果：pass=' + pass + ' fail=' + fail);

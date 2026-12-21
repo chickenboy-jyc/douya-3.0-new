@@ -16,6 +16,11 @@
  *   R-2 未完成标记识别：「未完成/待完成」要看上下文（「未完成认证的账号」不算）；「待确认」默认非阻断待办提示，
  *       对外稿 / 用户要最终确认版 / 同句带高风险事实时仍阻断。
  *   R-3（INTERNAL_TALK_RE 引用规则词误报）本版不动，另做定向测试。
+ *
+ * new54 · N-4 语义修复（需求方 2026-12-18 18:55 批准，只修一条语义）：
+ *   「待确认事项 ≠ 缺失交付物」——内部草稿（content 级）里明确标注「待确认」的事项只作 advisory，
+ *   即使同句带金额/价格/规格口径也不再阻断；对外发布稿（full）与「用户要最终确认版」仍阻断。
+ *   不删 L1（缺失交付物）/ L3（事实台账）/ L4（对外必填）；回滚：DOUYA_N54=0。
  */
 
 const fs = require('fs');
@@ -32,6 +37,12 @@ function gateOn(env) {
 function n49fOn(env) {
   const e = env || process.env;
   return String(e.DOUYA_N49F == null ? '1' : e.DOUYA_N49F) !== '0';
+}
+// new54 · N-4 语义修复开关（需求方 2026-12-18 18:55 批准，只修一条语义，不扩其他门禁；
+//   DOUYA_N54=0 → 回到 new49f 旧判据：内部草稿里「待确认 + 同句带价格/规格」仍阻断）。
+function n54On(env) {
+  const e = env || process.env;
+  return String(e.DOUYA_N54 == null ? '1' : e.DOUYA_N54) !== '0';
 }
 
 // ===================== 词表 / 正则 =====================
@@ -366,10 +377,16 @@ function layerL2(goal, o, files, level, channel) {
       }
       // new49f · R-2：「待确认」= 写出来的开放事项。默认 advisory（保留在交付物里并逐条告诉用户），
       //   对外发布稿 / 用户要求最终确认版 / 同句带高风险事实（价格·规格·功效…）时仍阻断。
+      // new54 · N-4 语义修复（需求方 2026-12-18 18:55）：待确认事项 ≠ 缺失交付物。
+      //   · 内部草稿（level=content）里明确标了「待确认」的行 → 只算「待确认事项」（advisory），
+      //     即使同句带金额/价格/规格，也不再阻断（草稿可交付 + 附待确认清单）；
+      //   · 对外发布稿（level=full）/ 用户要最终确认版（finalAsk）→ 仍然阻断（未审批的日期/价格/权益不得对外发布）。
+      //   不降低其他任何门禁（L1 缺失交付物、L2 其他、L3 台账、L4 对外必填原样）。
       if (n49f && PENDING_CONFIRM_RE.test(v.text)) {
         const risk = PENDING_RISK_RE.test(v.text);
-        const hard = risk || level === 'full' || finalAsk;
-        const kind = risk ? 'L2_PENDING_RISK_FACT' : 'L2_PENDING_CONFIRM';
+        const publishOrFinal = (level === 'full') || finalAsk;
+        const hard = n54On(o.env) ? publishOrFinal : (risk || publishOrFinal);
+        const kind = (hard && risk) ? 'L2_PENDING_RISK_FACT' : 'L2_PENDING_CONFIRM';
         const head = hard
           ? (risk ? '待确认的这条还带着高风险事实（价格 / 规格 / 功效口径），不能带着不确定交付：' : '对外发布稿 / 最终确认版里还留着「待确认」：')
           : '待确认事项（不阻断，已保留在交付物里，需要确认口径）：';

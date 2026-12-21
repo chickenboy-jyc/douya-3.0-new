@@ -6,25 +6,24 @@
 和「聊天框套壳」的区别是——**能不能动手、现在在哪个阶段、还剩多少执行预算、这一轮到底算不算完成**，
 全部由确定性的运行时判定；模型说了不算。
 
-主进程 **108 个模块 / 7.56 万行 JavaScript** · **56 个技能** · **690 条门禁断言**（一条命令跑完）。
+主进程 **95 个模块 / 7.18 万行 JavaScript** · **56 个技能** · **594 条门禁断言**（一条命令跑完）。
 
 ```bash
 node tests/run_all.js
-# → 15 files · 690 pass · 0 fail
+# → 14 files · 594 pass · 0 fail
 ```
 
 ---
 
 ## 为什么要有 3.0
 
-3.0 的引擎层（意图核 → 执行预算 → 阶段预算 → 交付状态门禁 → 质量门）不是加功能，
+3.0 的引擎层（意图核 → 执行预算 → 交付状态门禁 → 质量门）不是加功能，
 是把一类已经反复发生的失效**从「提示词劝说」升级成「引擎级硬判据」**：
 
 | 真实发生过的问题 | 3.0 的解法 | 代码 |
 |---|---|---|
 | 模型写完一段漂亮的总结，自行宣布「已完成」 | 暂停/失败时**扣留**模型草稿，只发运行时生成的中止说明（含工具回执 + 磁盘核对 + 停止原因） | `deliveryStateGate.js` |
 | 为了「做彻底」反复截图自检、重复调同一个工具，空转烧预算 | 视觉自检 ≤3 轮；无进展熔断（10 次一窗、连 2 窗）；60 次提醒 / 100 次暂停；10 分钟摘要 / 15 分钟暂停 | `execBudget.js` |
-| 前 80% 的预算全花在调研，最后没预算交付 | 四阶段预算 S1=12 / S2=55 / S3=25 / **S4 预留 15 不可借** | `stageBudget.js` |
 | 设计任务不问主题色就开工，自己从旧页面扒个颜色就用 | 缺设计 Brief **不放行引擎**；工作区扫到的品牌色只作「候选」，必须确认 | `designBriefGuard.js` |
 | 「帮我改一下」把用户的原稿覆盖没了 | 默认写 `V2`；开轮先快照；覆盖必须明确授权；硬覆盖事后可恢复 | `overwriteGuard.js` |
 | 对外稿写没依据的数字、把内部话带进正文、公众号里放 Markdown 表格 | 质量门 L1–L5，每条阻断带 `file + line + 原文片段` | `qualityGate.js` |
@@ -48,20 +47,19 @@ node tests/run_all.js
   │
   ├─④ 引擎主循环（dsh）
   │      tool_call ──▶ execBudget   （次数 / 时间 / 视觉轮次 / 无进展熔断）
-  │                └─▶ stageBudget  （S1→S2→S3→S4 迁移 + 子预算 + S4 预留）
   │      text      ──▶ deliveryStateGate（工具前直通；工具后缓冲；终态取走）
   │
   ├─⑤ 交付判定点      qualityGate（L1–L5） + acceptanceChecklist / acceptanceReadings / deliveryProtocol
   │                 + overwriteGuard（写前改道 / 写后恢复）
   │
   └─⑥ 终态输出        delivered（放行正文）
-                    paused_budget / paused_stage（扣留正文 → 运行时说明）
+                    paused_budget（扣留正文 → 运行时说明）
                     incomplete / failed …
 ```
 
 ---
 
-## 六个核心机制
+## 五个核心机制
 
 ### 1. 意图判定：规则表，不是「感觉」
 
@@ -86,23 +84,7 @@ node tests/run_all.js
 > 「预算到线 = 暂停并汇报」，既不是「任务完成」也不是「任务失败」。
 > 长任务（查询词各不相同的调研）不会被误杀——它没有重复签名。
 
-### 3. 四阶段预算 `stageBudget.js`
-
-阶段由**引擎按工具事件**迁移（模型说一句「进入检查阶段」不算）：
-
-| 阶段 | 名称 | 预算 | 迁移条件 |
-|---|---|---|---|
-| S1 | 需求理解 | ≤ 12 次（只读） | 遇写/改 → S2；遇检查 → S3 |
-| S2 | 方案与执行 | ≤ 55%（55/100） | 遇检查类调用 → S3 |
-| S3 | 检查与修改 | ≤ 25%（25/100） | 写回执成功后的下一个非检查调用 → S4 |
-| S4 | 最终交付 | 预留 15%（15/100） | — |
-
-- 分母 = 全局 call 闸（100）。**S1–S3 净上限 = 100 − 15 = 85**；S4 的 15 次不可被 S1–S3 借用。
-- S1–S3 用尽而任务未进 S4 → 暂停并说明（`stage_budget`）；S3 打满则滚入 S4。
-- 阈值全部可配置（`DOUYA_STAGE_LIMITS` JSON）；到线**先提醒**，超软上限只记 over、不立刻停。
-- 状态条：`阶段 2/4 · 方案与执行`（聊天轮不显示）。
-
-### 4. 交付状态门禁 `deliveryStateGate.js`
+### 3. 交付状态门禁 `deliveryStateGate.js`
 
 一个流式文本闸门——**不读关键词、不做尾部截断**：
 
@@ -110,26 +92,26 @@ node tests/run_all.js
 2. 出现第一个工具调用 → 进入缓冲；**下一个工具调用**到来时放行上一段（那是过程叙述，后面还有动作）
 3. 轮真正结束 → 按运行时终态取走缓冲：
    - `delivered` → 放行（模型正文）
-   - `paused_budget` / `paused_stage` → **扣留**（只进 `goal.lastPausedDraft` 审计，不进交付正文）
+   - `paused_budget` → **扣留**（只进 `goal.lastPausedDraft` 审计，不进交付正文）
 
 暂停时用户看到的是运行时生成的 `buildPausedStatement()`：
 
 ```
-⏸ 本轮已暂停（未完成）：执行暂停：S2 方案与执行 阶段预算到线（S1–S3 合计 85/85 次，S4 预留 15 次未被动用）
+⏸ 本轮已暂停（未完成）：执行暂停：已达 100 次工具调用预算，等你确认
+
 这一轮没有交付结果——不是失败，也不是完成，停在这里等你决定。
 暂停前模型自己写的那段总结/完成声明（N 字）已拦下，没有作为本轮结果发出；下面只列运行时可核对的事实。
-- 执行情况：到线时工具调用 85 次；预算到线后、中止生效前又发出 1 次调用，已一并中止。
+- 执行情况：到线时工具调用 100 次。
 - 工具回执：写入成功 2 个文件（a.md、b.md）。
 - 磁盘核对（按修改时间）：本轮新建/改动了 3 个文件：a.md、b.md、c.md。
-- 阶段预算：S1 需求理解 12 次 / S2 方案与执行 55 次 / S3 检查与修改 18 次；S1–S3 净额上限 85 次已用尽…
-- 停止原因：阶段预算到线。
+- 停止原因：tool_budget。
 要继续就说「继续」，我接着做；已写出的文件不会丢。
 ```
 
 > 实测教训（已写进实现）：暂停生效前同一 step 并行发出的写调用**已经落盘**，但回执没等到。
 > 只看回执会写成「没有写入」——所以还要按 mtime **扫磁盘**；「回执未到 ≠ 没写」。
 
-### 5. 质量门 `qualityGate.js`
+### 4. 质量门 `qualityGate.js`
 
 只读裁判，`evaluateGate()` 五层：
 
@@ -145,7 +127,7 @@ node tests/run_all.js
 - 判的是「用户要求交付什么」：对外成品 → `full` + L4；内部工作文档 → `content`（不是看文件名里有没有「发布」）
 - `DOUYA_N49C=0` 可一键回滚
 
-### 6. 覆盖保护 `overwriteGuard.js`
+### 5. 覆盖保护 `overwriteGuard.js`
 
 1. **默认不静默覆盖**：目标已存在且未获授权 → 新稿写 `X V2.ext`
 2. **覆盖必须明确授权**：用户本轮说了「覆盖原文件 / 改原稿」，或这是本任务自己的必交件
@@ -157,31 +139,29 @@ node tests/run_all.js
 ## 目录
 
 ```
-src/main/          主进程 102 个模块（~7.5 万行）
-  agentEngineDsh.js      dsh 引擎主循环（3,087 行）：意图 → 预算 → 工具 → 交付判定
-  stageBudget.js         四阶段预算（251 行）
+src/main/          主进程 95 个模块（~7.18 万行）
+  agentEngineDsh.js      dsh 引擎主循环（3,157 行）：意图 → 预算 → 工具 → 交付判定
   execBudget.js          执行硬闸（230 行）
-  deliveryStateGate.js   交付状态门禁（132 行）
-  qualityGate.js         质量门 L1–L5（974 行）
+  deliveryStateGate.js   交付状态门禁（128 行）
+  qualityGate.js         质量门 L1–L5（991 行）
   designBriefGuard.js    设计前置确认（398 行）
   overwriteGuard.js      覆盖保护（304 行）
   intentGate.js          意图 / 交付授权门（1,138 行）
   acceptanceChecklist.js / acceptanceReadings.js / deliveryProtocol.js / evidenceQuality.js  验收与证据
-  backend.js             产品主进程（14,103 行）
-  …（共 102 个模块：工具协议、技能运行时、记忆、会话审计、授权……
+  backend.js             产品主进程（14,102 行）
+  …（共 95 个模块：工具协议、技能运行时、记忆、会话审计、授权……
 src/shared/        共享契约（工具 schema、证据、运行时）
 dist/              预编译前端（renderer + renderer-pet，~7.5 MB）
 skills/            56 个技能（docx / excel / ppt / chart / browser-verify / geo-… ）
-tests/             15 个门禁单测 · 690 条断言
+tests/             14 个门禁单测 · 594 条断言
 docs/              架构与门禁补充说明
 ```
 
 ## 快速验证
 
 ```bash
-node tests/run_all.js                           # 全部：15 files · 690 pass · 0 fail
+node tests/run_all.js                           # 全部：14 files · 594 pass · 0 fail
 
-node tests/n51e_stage_budget.test.js            # 四阶段预算 96 条
 node tests/n51d_delivery_state_gate.test.js     # 交付状态门禁 56 条
 node tests/n52a_intent.test.js                  # 意图规则 97 条
 node tests/n51c_exec_budget.test.js             # 执行预算 39 条
@@ -199,7 +179,8 @@ node tests/n49c_quality_gate.test.js            # 质量门 56 条
 - 不含 `node_modules`；不含 `python-runtime`（约 455 MB）与 `dsh-installer`（约 286 MB）——部分 Python 技能与 dsh 二进制运行时不在仓库里
 - 前端为预编译产物（`dist/`），前端源码不在本仓库
 - 演示用的域名 / 品牌 / 凭证**全部脱敏**为 `*.example.com` 与虚构名（`青禾芽` / `青禾集团` / `示例商城`）；接真实服务需自行配置
-- 已知缺口（写在这里，不遮）：部分历史回归用例的期望与现行规则不一致（保留未改）；
+- 已知缺口（写在这里，不遮）：「四阶段预算（stageBudget）」是 3.0 之后的候选设计，**未进入当前生产包**，本仓库不含该模块与其测试（2026-12-22 同步生产源码时移除）；
+  判据期望按产品最新裁定对齐过两处（N-4：内部草稿明确标「待确认」的行不再因同句带价格而阻断；N-11：默认人设改为直接、不表演吐槽）；
   `drain()` 在「用户叫停 / 工具失败 / 门禁阻断 / 目标未完成」四个非正常终态仍会放行模型正文——已登记、待修
 
 ## 许可

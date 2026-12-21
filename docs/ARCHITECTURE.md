@@ -12,13 +12,12 @@
 │ 渲染层  dist/renderer（React，预编译）  +  dist/renderer-pet  │
 ├──────────────────────────────────────────────────────────────┤
 │ 产品主进程  src/main/main.js（窗口 / 托盘 / IPC / 更新）       │
-│             src/main/backend.js（产品后端 · 14,103 行）        │
+│             src/main/backend.js（产品后端 · 14,102 行）        │
 ├──────────────────────────────────────────────────────────────┤
-│ 引擎层  agentEngineDsh.js（3,087 行）                          │
+│ 引擎层  agentEngineDsh.js（3,157 行）                          │
 │   ├── 意图核        intentOf / analyzeUtterance / resolveTurnIntent │
 │   ├── 需求完整性    designBriefGuard                          │
 │   ├── 执行硬闸      execBudget                                │
-│   ├── 阶段预算      stageBudget                               │
 │   ├── 交付状态门禁  deliveryStateGate                         │
 │   └── 工具循环      toolProtocol / dshClient / dshHub         │
 ├──────────────────────────────────────────────────────────────┤
@@ -46,9 +45,8 @@
    - `intent === 'work'` → 建 `task-goal`（`task-goals.json`），进入引擎循环
 3. **需求完整性**（设计类任务）：`designBriefGuard` 检查 `goal.designBrief` 是否存在且确认
 4. **引擎循环**（每轮）：
-   - `tool_call` → 先喂 `execBudget.onToolCall` 与 `stageBudget.onToolCall`；只要任一返回 stop → `abort`
-   - 写类工具回执 `ok` → `stageBudget.markWriteOk()`（下一次非检查调用 → S4）
-   - 定时器（20s）→ `execBudget.tick(now)` / `stageBudget.tick(now)`（时间维度预算 + 上下文摘要）
+   - `tool_call` → 先喂 `execBudget.onToolCall`；返回 stop → `abort`
+   - 定时器（20s）→ `execBudget.tick(now)`（时间维度预算 + 上下文摘要）
    - 文本 → `deliveryStateGate.createTextGate()`：
      - 无工具调用：直通
      - 首个工具调用后：缓冲；下一个工具调用放行上一段
@@ -59,7 +57,7 @@
    - `overwriteGuard`（写前改道 / 写后恢复）
 6. **终态**：
    - `delivered` → `textGate.take('delivered')` 放行正文
-   - `paused_budget` / `paused_stage` → `take(paused)` 扣留 → `buildPausedStatement()` 生成运行时说明
+   - `paused_budget` → `take('paused_budget')` 扣留 → `buildPausedStatement()` 生成运行时说明
    - 其他终态（`incomplete` / `failed` …）
 
 > 状态文件（位于用户数据目录，不进本仓库）：
@@ -141,61 +139,7 @@ const DEFAULTS = {
 
 ---
 
-## 5. 阶段预算 `stageBudget.js`
-
-```js
-const STAGES = ['S1', 'S2', 'S3', 'S4'];
-const STAGE_CN = { S1: '需求理解', S2: '方案与执行', S3: '检查与修改', S4: '最终交付' };
-const DEFAULTS = { enabled: true, understand: 12, exec: 55, check: 25, reserve: 15, reserveMinCalls: 1, clarifyRounds: 2 };
-```
-
-**数值口径**（分母 = `toolPause`，默认 100）：
-
-| 量 | 计算 | 默认 |
-|---|---|---|
-| `capUnderstand` | `max(1, floor(understand))` | 12（绝对次数，S1 只读） |
-| `capExec` | `max(1, floor(toolPause × exec%))` | 55 |
-| `capCheck` | `max(1, floor(toolPause × check%))` | 25 |
-| `reserveCalls` | `max(reserveMinCalls, floor(toolPause × reserve%))` | 15 |
-| `netCap` | `max(0, toolPause − reserveCalls)` | 85 |
-
-**真实约束**：`可用 = min(本阶段软上限, netCap − used123)`
-- S1 的 12 次**计入**净额 85
-- S1 12 + S2 55 用满时，S3 只剩 18（不是 25）
-- S1–S3 已用尽（`used123 >= netCap`）：S3 阶段 → 滚入 S4；S1/S2 阶段 → `stop('calls')`
-- S4 只认 `stage === 'S4'`（`finishDelivered()` 置 S4），S1–S3 永远碰不到那 15 次
-
-**迁移（纯规则；模型自报「现在进入检查阶段」不算）**：
-
-| 当前 | 事件（`classifyCall(name,args)`） | 去向 |
-|---|---|---|
-| S1 | `check` | S3 |
-| S1 | `active` | S2 |
-| S2 | `check` | S3 |
-| S3 | `active` 或 `read`，且 `writeOkPending`（上一调用是写回执 ok） | S4 |
-
-**分类**：
-- `check`：`CHECK_RE`（browser-verify / screenshot / verify / audit / lint / inspect …）或 shell 参数里有检查命令
-- `active`：写/改/生成/导出/部署（`ACTIVE_RE`：write/edit/create/patch/save/append/generate/export/deploy/mkdir/move/rename/remove…）
-- 其他：`read`
-
-**软预算语义**：到软上限 → 记 `over[stage]=true` + 每阶段一次 notice（不立刻停）；真实停点是净额或时间。
-
-**stop 输出**：
-
-```js
-{ reason:'stage_budget', via:'calls'|'time', stage, used, netCap, reserveCalls, tools: used123(),
-  at, label:'执行暂停：S2 方案与执行 阶段预算到线（S1–S3 合计 85/85 次，S4 预留 15 次未被动用）',
-  notice, stageInfo:'S1 需求理解 12 次 / S2 方案与执行 55 次 / S3 检查与修改 18 次；S1–S3 净额上限 85 次已用尽，最终交付预留区 15 次未被动用' }
-```
-
-**时间维度**：`minPause`×60% 为净时间、余下 15% 为预留；`elapsed >= netCapMs` → S3 滚 S4，否则 `stop('time')`。
-
-**状态条**：`snapshot().label` → `阶段 2/4 · 方案与执行`；聊天轮没有这个字段。
-
----
-
-## 6. 交付状态门禁 `deliveryStateGate.js`
+## 5. 交付状态门禁 `deliveryStateGate.js`
 
 `createTextGate()`：
 
@@ -204,19 +148,19 @@ const DEFAULTS = { enabled: true, understand: 12, exec: 55, check: 25, reserve: 
 | 无工具调用时 `onText` | 直通 `{flush: text}`（聊天不受影响） |
 | 第一次 `onToolCall()` | 放行已缓冲的、进入缓冲态（之后文本只进 `buf`） |
 | 下一次 `onToolCall()` | 放行上一段（过程叙述） |
-| 轮结束 `take(state)` | `delivered` → `{delivered: buf}`；`paused_budget`/`paused_stage`（`isPausedState`）→ `{delivered:'', withheld: buf}` |
+| 轮结束 `take(state)` | `delivered` → `{delivered: buf}`；`String(state)==='paused_budget'` → `{delivered:'', withheld: buf}` |
 | 异常兜底 `drain()` | 放行缓冲（不丢已写文本） |
 
-暂停时由运行时输出 `buildPausedStatement({label, reason, receipts, tools, overrun, withheldChars, diskFiles, diskScanned, stageInfo})`：
+暂停时由运行时输出 `buildPausedStatement({label, reason, receipts, tools, overrun, withheldChars, diskFiles, diskScanned})`：
 - 到线次数、超发（overrun）次数
 - 工具回执：写入成功/失败（文件名）
 - 磁盘核对：按 mtime 扫描出的本轮新建/改动文件（回执未到 ≠ 没写）
-- 阶段预算、停止原因、「要继续就说继续」
+- 停止原因、「要继续就说继续」
 - 被扣留草稿 **只** 留在 `goal.lastPausedDraft` 与日志里（审计用）
 
 ---
 
-## 7. 其它保障
+## 6. 其它保障
 
 | 模块 | 一件事 |
 |---|---|
@@ -236,9 +180,9 @@ const DEFAULTS = { enabled: true, understand: 12, exec: 55, check: 25, reserve: 
 
 ---
 
-## 8. 测试哲学
+## 7. 测试哲学
 
 - **判据先冻结，再实现**：期望值写在测试里先定，实现完了跑测试；不为通过去改期望。
-- **每个断言都点名**：`ok('F5', 'S3 打满后借调净额 → [84,true]', ...)`，失败信息给人看。
-- **静态断言也用**：有些"接线"是源码静态检查（例：`接受状态 = pausedState`、`stageFeed` 在两处被喂），防止重构时线掉了但测试仍绿。
+- **每个断言都点名**：`ok('F3', '待确认 + 高风险事实（价格）· 内部草稿 → 不再阻断', ...)`，失败信息给人看。
+- **静态断言也用**：有些"接线"是源码静态检查（例：`acceptance_state: 'paused_budget'` 在暂停扣留分支里、`textGate.take('paused_budget')` 在同一分支被调用），防止重构时线掉了但测试仍绿。
 - 详见 `docs/TESTING.md` 与 `docs/GATES.md`。

@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('api', {
   // 选文件 / 选文件夹（弹系统对话框）
   pickFiles: () => ipcRenderer.invoke('file:pick'),
   pickFolder: () => ipcRenderer.invoke('file:pickFolder'),
+  // 粘贴截图（2026-12-22）：读系统剪贴板里的图片 → 主进程落临时 png → { ok, path, name }
+  saveClipboardImage: () => ipcRenderer.invoke('clipboard:saveImage'),
   // 读文件文本（企业大脑/资产库上传用）
   readFileText: (p, maxBytes) => ipcRenderer.invoke('file:readText', p, maxBytes),
   // 打开成果文件 / 在资源管理器定位 / 打开工作区（让用户一键看到生成的东西）
