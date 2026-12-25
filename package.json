@@ -1,6 +1,6 @@
 {
   "name": "douya-claw",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "author": "Douya",
   "description": "DOUYA 3.0 — 豆芽 AI 桌面客户端（Electron + React + Node）",

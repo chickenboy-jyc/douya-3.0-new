@@ -1671,13 +1671,26 @@ function resolveTurnModel(cfg, userText) {
   return complex || base;
 }
 
+/**
+ * 2026-12-24 · 取本轮上下文文本（企业 / 项目 / 任务，渲染层 FM() 拼好的那一段）。
+ * 前端 /api/chat 传的 context 是对象 {text, companyContext, workspaceContext, ...}；
+ * 旧代码只用 typeof === 'string' 取 → 恒空 → 人设块里「公司/工作上下文」整段不出现（建了企业也吃不到）。
+ * 与 legacy injectExpertSystemMessage（backend.js）同口径：对象取 .text；字符串原样。
+ */
+function contextTextOf(payload) {
+  const c = payload && payload.context;
+  if (typeof c === 'string') return c;
+  if (c && typeof c === 'object' && typeof c.text === 'string') return c.text;
+  return '';
+}
+
 /** 人设 + 公司上下文 + 最近活动：只在主对话注入，chat-once 不注入（避免污染 JSON）。 */
 function buildPersonaPrompt(payload, cfg) {
   try {
     const { buildPersonaBlock, collectActivityDigest, readAccountName } = require('./douyaPersonaDsh');
     const ud = userDataDirOf(cfg);
     const name = String((payload && payload.username) || '').trim() || readAccountName(ud);
-    const ctxRaw = payload && typeof payload.context === 'string' ? payload.context : '';
+    const ctxRaw = contextTextOf(payload);
     let digest = '';
     try { digest = collectActivityDigest(ud, { limit: 6 }); } catch { digest = ''; }
     return buildPersonaBlock({
@@ -3106,8 +3119,9 @@ function flattenMessages(payload) {
     const label = m.role === 'system' ? '【系统设定】' : m.role === 'assistant' ? '【已有回复】' : '【任务】';
     parts.push(label + '\n' + text.trim());
   }
-  if (payload && typeof payload.context === 'string' && payload.context.trim()) {
-    parts.push('【上下文】\n' + payload.context.trim());
+  const ctxText = contextTextOf(payload);
+  if (ctxText.trim()) {
+    parts.push('【上下文】\n' + ctxText.trim());
   }
   return parts.join('\n\n');
 }
