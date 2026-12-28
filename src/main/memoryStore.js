@@ -41,6 +41,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 // ============================================================================
 // 1. 四层定义
@@ -132,24 +133,28 @@ function clip(s, n) {
  *    owner 来自请求体（`payload.username`）。直接拼进路径 ⇒
  *    `username: '../../etc/x'` 就能让档案写到任意位置（路径穿越）。
  *    这里只保留安全字符，其余一律丢弃；净化后为空则整体拒绝写盘。
+ *
+ * 🔴 new54（2026-12-28 修：中文名账号塌桶 —— 记忆按账号独立）
+ *    旧规则「非 `[A-Za-z0-9._@-]` 一律换成 `_`，只剩 `_` 就归一成字面量 `owner`」：
+ *      `safeOwnerSegment('潘一琪') === 'owner'`、`safeOwnerSegment('李四') === 'owner'`
+ *      ⇒ **所有中文名账号塌进同一个桶** ⇒ A 账号的记忆（我是谁 / 偏好）原样注入 B 账号。
+ *    修法：段名 = 可读前缀 + `-<sha1(账号名) 前 8 位>`（规则与 accountScope.accountSegment 一致，
+ *      两侧必须同段，否则同账号的产物目录与记忆目录又会分叉）。
+ *      · 可判别：不同账号恒不同段（含 潘一琪 / 潘一琪2 / 李四）；
+ *      · 不可穿越：前缀剥掉开头 `[._-]`，尾巴恒带哈希 ⇒ 不可能只剩点号；
+ *      · 空 owner 仍返回 ''（未登录不读不写，绝不回落公共档案）。
+ *    ⚠️ 换段后旧的 `memory/owner/` 不再被任何账号命中（历史遗留桶，不猜归属）。
  */
 function safeOwnerSegment(owner) {
   const raw = String(owner == null ? '' : owner).trim();
   if (!raw) return '';
-  const cleaned = raw
-    .replace(/[^A-Za-z0-9._@-]/g, '_')   // 只留白名单字符：分隔符、盘符、控制字符全被换成 _
-    // ★★ 必须**全面消灭** ".."，不能只处理开头（2026-10-05 门禁 S2h 抓到）。
-    //   首版只做了 `.replace(/^\.+/, '_')` ⇒ `'../../etc/passwd'` 净化成 `'__.._.._etc_passwd'`，
-    //   **中间仍留着 ".."**。今天它无害（因为 `path.join` 只在分隔符边界识别 ".."，
-    //   而这个字符串里已经没有分隔符），但这是**靠巧合安全**，不是靠设计安全：
-    //   · 一旦有人把 owner 段改成手工拼接、或某平台对 ".." 有特殊解释，它立刻变成穿越
-    //   · 另一个真实风险是**目录名碰撞**：'a/../b' 与 'a_.._b' 会落到同一段
-    //   ⇒ 净化器的契约是"输出可安全用作单个路径段"，就该比"刚好够用"更严格。
-    //   这里把任意位置的连续点（2 个及以上）整体替换掉，只保留单个点（用于 'a.b' 这类账号名）。
-    .replace(/\.{2,}/g, '_')
-    .replace(/^_+/, '_');
-  // 兜底：净化后可能只剩点号或下划线（如 owner 全是非法字符），统一成固定串
-  return cleaned === '' || /^[_]+$/.test(cleaned) ? 'owner' : cleaned;
+  const hash = crypto.createHash('sha1').update(raw).digest('hex').slice(0, 8);
+  // 非 [A-Za-z0-9._-] 的连续片段压成单个 '-'；中文会整段变成 '-'，随后被剥空。
+  let prefix = raw.replace(/[^A-Za-z0-9._-]+/g, '-');
+  prefix = prefix.replace(/^-+|-+$/g, '').toLowerCase().slice(0, 24);
+  prefix = prefix.replace(/^[._-]+/, ''); // 剥掉开头点/下划线：不会只剩点号
+  if (!prefix || /^[._-]+$/.test(prefix)) prefix = 'u';
+  return prefix + '-' + hash;
 }
 
 /** 把毫秒时间戳渲染成 ledger 用的 ISO 串（便于人肉审计与时间线排序）。 */
