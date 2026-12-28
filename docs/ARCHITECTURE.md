@@ -14,9 +14,10 @@
 │ 产品主进程  src/main/main.js（窗口 / 托盘 / IPC / 更新）       │
 │             src/main/backend.js（产品后端 · 14,102 行）        │
 ├──────────────────────────────────────────────────────────────┤
-│ 引擎层  agentEngineDsh.js（3,157 行）                          │
+│ 引擎层  agentEngineDsh.js（3,212 行）                          │
 │   ├── 意图核        intentOf / analyzeUtterance / resolveTurnIntent │
 │   ├── 需求完整性    designBriefGuard                          │
+│   ├── 活动前置确认  activityBriefGuard                        │
 │   ├── 执行硬闸      execBudget                                │
 │   ├── 交付状态门禁  deliveryStateGate                         │
 │   └── 工具循环      toolProtocol / dshClient / dshHub         │
@@ -44,6 +45,7 @@
    - `intent === 'clarify'` → 反问（把待确认对象写进 `task-pending.json`）
    - `intent === 'work'` → 建 `task-goal`（`task-goals.json`），进入引擎循环
 3. **需求完整性**（设计类任务）：`designBriefGuard` 检查 `goal.designBrief` 是否存在且确认
+3b. **活动前置确认**（活动类任务）：`activityBriefGuard` 缺「交付形态」→ 引擎直接问 3 项（形态 / 给谁看谁执行 / 与上次关系），回一行即确认
 4. **引擎循环**（每轮）：
    - `tool_call` → 先喂 `execBudget.onToolCall`；返回 stop → `abort`
    - 定时器（20s）→ `execBudget.tick(now)`（时间维度预算 + 上下文摘要）
@@ -166,6 +168,7 @@ const DEFAULTS = {
 |---|---|
 | `qualityGate.js` | 五层只读裁判（L1 交付物 / L2 内部话·未完成标记 / L3 事实账本 / L4 平台格式 / L5 旧稿残留） |
 | `designBriefGuard.js` | 设计类任务缺 Brief（主题色 + 视觉元素）→ 不放行；工作区色只作候选 |
+| `activityBriefGuard.js` | 活动类任务没说「交付形态」→ 先问 3 项（各带默认）；问两次不答按默认开工并标 engine-default |
 | `overwriteGuard.js` | 不静默覆盖；授权才覆盖；开轮快照；硬覆盖可恢复 |
 | `artifactCustody.js` | 内容寻址的产物保管库（跨轮产物可回溯 / 可恢复） |
 | `riskGate.js` | 危险命令（`rm -rf`、`chmod -R 777`、改验收脚本本身…）直接拦 |

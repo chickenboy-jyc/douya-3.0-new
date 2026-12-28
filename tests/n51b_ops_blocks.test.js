@@ -59,7 +59,7 @@ const dPoster = E.designAuxBlock('帮我做一张活动海报', 'new_goal');
 ok('D6', '海报类注入含 P1.. 模具但不含网页 px 规格（includeTokens 由 kinds 推导）', /P1 /.test(dPoster) && !/主色占比 60%/.test(dPoster), dPoster.slice(0, 120));
 
 /* ===== 接线（源码静态） ===== */
-ok('S1', 'promptText 拼接了 buildOpsAuxBlocks（在 withProtocol(...) 之后）', /let promptText = [\s\S]{0,900}buildOpsAuxBlocks\(userText, turnKind, payload(?:, confirmedBrief)?\)/.test(engSrc));
+ok('S1', 'promptText 拼接了 buildOpsAuxBlocks（在 withProtocol(...) 之后）', /let promptText = [\s\S]{0,900}buildOpsAuxBlocks\(userText, turnKind, payload(?:, confirmedBrief)?(?:, confirmedActivity)?\)/.test(engSrc));
 ok('S2', 'designAuxBlock 动态 require designMolds 且调 gateDesignIntent + buildMoldBrief', /require\('\.\/designMolds'\)/.test(engSrc) && /gateDesignIntent\(\{ text: userText, mode \}\)/.test(engSrc) && /dm\.buildMoldBrief\(/.test(engSrc));
 ok('S3', '模块导出新函数（供单测）', typeof E.buildOpsAuxBlocks === 'function' && typeof E.activityNeedOf === 'function' && typeof E.designAuxBlock === 'function' && typeof E.opsResearchBlock === 'function');
 ok('S4', 'playbook 技能（asar 外）已更新：intel 8 层 + direction 6 项', (() => {

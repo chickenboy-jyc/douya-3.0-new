@@ -19,8 +19,9 @@ node tests/run_all.js
 ✓ n51c_exec_budget.test.js            39 pass / 0 fail
 ✓ n51d_delivery_state_gate.test.js    56 pass / 0 fail
 ✓ n52a_intent.test.js                 97 pass / 0 fail
+✓ n53_activity_brief.test.js          44 pass / 0 fail
 ────────────────────────────────────────────────────────────
-14 files · 594 pass · 0 fail
+15 files · 638 pass · 0 fail
 ```
 
 - Node ≥ 18；**零第三方依赖**——测试只 `require` 仓库内 `src/` 的模块
@@ -34,6 +35,7 @@ node tests/run_all.js
 | 文件 | 断言 | 测什么 |
 |---|---:|---|
 | `n52a_intent.test.js` | 97 | 意图判定：特征提取、R0–R7、多子句（R0x/R2p/R5p）、上下文确认 C0–C4；A/B/C/X/G/D/E/F 分组用例 |
+| `n53_activity_brief.test.js` | 44 | 活动前置确认：形态识别、ask/confirm/engine-default 状态机（换话题/改口/过期/chat 轮不追）、hedge 正反例、源码接线 |
 | `n51d_delivery_state_gate.test.js` | 56 | 交付状态门禁：流式闸门三态（直通/缓冲/放行）、暂停扣留、`buildPausedStatement` 字段、`acceptance_state: 'paused_budget'` 静态接线、磁盘核对文案 |
 | `n51c_exec_budget.test.js` | 39 | 执行预算：视角识别（桌面/移动/平板）、视觉轮次、无进展熔断（窗口/重复签名/strikes）、次数与时间闸、`snapshot` |
 | `n51c_design_brief.test.js` | 46 | 设计前置确认：缺 Brief 不放行、候选色不当授权、继承已确认 Brief、chat 不触发、`defaultsByEngine` |

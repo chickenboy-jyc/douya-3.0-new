@@ -22,6 +22,7 @@
 | 11 | 设置项去重 | `initWizard` / 后端 | 同一设置只有一个来源 | `n50b_dedup.test.js` 19 条 |
 | 12 | 人设 / 提示词边界 | `douyaPersonaDsh.js` | 可以直接挑明、带一点嘴损的比喻，不是表演吐槽 | `n50_p13_persona.test.js` 38 条 |
 | 13 | browser-verify 技能 | `skills/browser-verify` | 页面不增长 / 不导航走（截图留证） | `n51c_browser_verify.test.js` 16 条 |
+| 14 | 活动前置确认 | `activityBriefGuard.js` | 没说「做成什么形态」不放行，先问 3 项（各带默认） | `n53_activity_brief.test.js` 44 条 |
 
 ---
 
