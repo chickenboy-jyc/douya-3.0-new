@@ -12,7 +12,7 @@
 | 2.2 快照 | [douya-claw](https://github.com/chickenboy-jyc/douya-claw) | 豆芽 CLAW 0.21.34 完整 Electron Agent 源码快照（意图门 / 验收清单 / 证据链 / 200+ smoke 门禁） | 归档只读 |
 | 3.0 前代 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | 演进证据与归档门禁：9 轮真机 `evidence-log.md`、130 个任务逐行核对、19 条已知缺陷（含 3 条公开撤回的结论）、三道门禁 | 归档只读 |
 | 抽出内核 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | 从生产 Agent 里抽出的最小可运行内核（基准冻结 / 意图门 + 验收清单 / 门禁链），35 tests · 4 gates | 可运行 |
-| **当前（第四代）** | **douya-3.0-new（本仓）** | 引擎换成 DSH 3.0 / Harness；96 个模块 / 7.2 万行 · 56 个技能 · 653 条断言 | 主线 |
+| **当前（第四代）** | **douya-3.0-new（本仓）** | 执行内核换成 DeepSeek Harness（dsh）；97 个模块 / 7.2 万行 · 56 个技能 · 890 条断言 | 主线 |
 
 ## 它解决什么问题
 
@@ -43,7 +43,7 @@ node tests/run_all.js
 # → 27 files · 890 pass · 0 fail
 ```
 
-> **谁做的 / 个人贡献（Solo Developer）**：独立完成 Agent 设计、核心功能、技能体系、上下文管理、交付门禁及测试。没有独立工程团队；工程改动借助 AI 编程工具完成，并由 `tests/`（16 files · 653 条断言）逐条验证。产品主进程 96 个模块在 `src/main/`，前端为预编译产物（`dist/`）。
+> **谁做的 / 个人贡献（Solo Developer）**：独立完成 Agent 设计、核心功能、技能体系、上下文管理、交付门禁及测试。没有独立工程团队；工程改动借助 AI 编程工具完成，并由 `tests/`（27 files · 890 条断言）逐条验证。产品主进程 97 个模块在 `src/main/`，前端为预编译产物（`dist/`）。
 
 **演示（2026-12-29 本机实录，28 秒，思考与等待段已做 2–14 倍速压缩）**：新会话派活 → 豆芽先反问 5 项待定前提并给 A/B/C 选项 → 回一句「按默认出初稿」→ 落盘 `douya-claw-workspace/2026-12-29-口腔诊所元旦活动方案/元旦活动方案.md`（174 行 / 12.7 KB）。左侧工作区历史与顶栏用户名已做模糊处理。
 
