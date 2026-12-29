@@ -3,6 +3,17 @@
 **官网与下载 → https://mmmclaw.com/douya-ai.html**（当前版本 3.0.6，Windows 10/11 安装包约 535 MB：自带 56 个业务技能 + DeepSeek Harness 0.4.0-rc.1 运行环境安装器）
 本仓库是**源码可见的代码仓库**（不含安装包与二进制运行时，见文末「边界」）；想直接用请到官网下载。
 
+**使用现状**：运营 / 产品负责人本机日常在用——工作区 45 个任务目录（2026-12-15 起），覆盖活动方案 / GEO / 周报 / 公众号 / PPT；已在官网分发（[mmmclaw.com/douya-ai.html](https://mmmclaw.com/douya-ai.html)）。
+
+**这是第四代，不是凭空做出来的**——前代都公开着，链路没断：
+
+| 代 | 仓库 | 它是什么 | 状态 |
+|---|---|---|---|
+| 2.2 快照 | [douya-claw](https://github.com/chickenboy-jyc/douya-claw) | 豆芽 CLAW 0.21.34 完整 Electron Agent 源码快照（意图门 / 验收清单 / 证据链 / 200+ smoke 门禁） | 归档只读 |
+| 3.0 前代 | [douya3.0](https://github.com/chickenboy-jyc/douya3.0) | 演进证据与归档门禁：9 轮真机 `evidence-log.md`、130 个任务逐行核对、19 条已知缺陷（含 3 条公开撤回的结论）、三道门禁 | 归档只读 |
+| 抽出内核 | [panyiqi-claw](https://github.com/chickenboy-jyc/panyiqi-claw) | 从生产 Agent 里抽出的最小可运行内核（基准冻结 / 意图门 + 验收清单 / 门禁链），35 tests · 4 gates | 可运行 |
+| **当前（第四代）** | **douya-3.0-new（本仓）** | 引擎换成 DSH 3.0 / Harness；96 个模块 / 7.2 万行 · 56 个技能 · 653 条断言 | 主线 |
+
 ## 它解决什么问题
 
 让 AI 干活，最怕的通常不是「写得不够好」，而是这三件事：
