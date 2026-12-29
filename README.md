@@ -3,7 +3,7 @@
 **官网与下载 → https://mmmclaw.com/douya-ai.html**（当前版本 3.0.6，Windows 10/11 安装包约 535 MB：自带 56 个业务技能 + DeepSeek Harness 0.4.0-rc.1 运行环境安装器）
 本仓库是**源码可见的代码仓库**（不含安装包与二进制运行时，见文末「边界」）；想直接用请到官网下载。
 
-**使用现状**：运营 / 产品负责人本机日常在用——工作区 45 个任务目录（2026-12-15 起），覆盖活动方案 / GEO / 周报 / 公众号 / PPT；已在官网分发（[mmmclaw.com/douya-ai.html](https://mmmclaw.com/douya-ai.html)）。
+**使用现状：公司内部在用。** 运营 / 产品负责人本机日常使用——工作区 45 个任务目录（2026-12-15 起），覆盖活动方案 / GEO / 周报 / 公众号 / PPT；已上官网分发（[mmmclaw.com/douya-ai.html](https://mmmclaw.com/douya-ai.html)）。
 
 **这是第四代，不是凭空做出来的**——前代都公开着，链路没断：
 
