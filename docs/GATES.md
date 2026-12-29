@@ -23,6 +23,16 @@
 | 12 | 人设 / 提示词边界 | `douyaPersonaDsh.js` | 可以直接挑明、带一点嘴损的比喻，不是表演吐槽 | `n50_p13_persona.test.js` 38 条 |
 | 13 | browser-verify 技能 | `skills/browser-verify` | 页面不增长 / 不导航走（截图留证） | `n51c_browser_verify.test.js` 16 条 |
 | 14 | 活动前置确认 | `activityBriefGuard.js` | 没说「做成什么形态」不放行，先问 3 项（各带默认） | `n53_activity_brief.test.js` 44 条 |
+| 15 | 会问再动手 | `agentEngineDsh.js`（协议 2b / 2n、`n59GoalKind`） | 需求不明先给推演 + 一个真问题；没验证的不当主交付；对话里只给条件句 | `n59_ask_first.test.js` 21 条 |
+| 16 | 中断轮自愈 | `overwriteGuard.js`（`ownSet` / `goal.touched`）+ 引擎 | 盘上写过的文件算「自己改的」，开轮先读已落盘产物，不再另写 V2 | `n56_recover_own_guard.test.js` 14 条 |
+| 17 | 引用回原文 | `agentEngineDsh.js`（协议 9b）+ 渲染层 | 用了检索资料 → 关键词挂链接 + 文末参考来源；不许模型自造 URL | `n57_citation_footnote.test.js` 16 条 |
+| 18 | 人设口吻 | `douyaPersonaDsh.js` | 毒舌 + 风趣，但不许挤掉输出 | `n60_wit.test.js` 12 条 |
+| 19 | 运行环境不泄漏 | `dshClient.js`（剥 `ELECTRON_RUN_AS_NODE`）+ 路径标签 | 豆芽启动的子进程不再被当 Node 跑；正文路径显示为可点标签 | `n61_env_ask_cn_paths.test.js` 37 条 |
+| 20 | 长报告不出宽表 | `agentEngineDsh.js`（协议 3c） | Markdown 交付默认三列小表 + 逐条卡片 | `n62_md_table_layout.test.js` 11 条 |
+| 21 | 活动门禁收窄 | `activityBriefGuard.js`（`imperativeRequestOf`） | 请求动词须在祈使位置；观点 / 定语里提活动不拦 | `n63_activity_gate_narrow.test.js` 26 条 |
+| 22 | 底层口径 | `agentEngineDsh.js`（协议 7）+ 用户协议 | 不主动报底层框架版本号；豆芽自己的版本照报 | `n64_base_version_claim.test.js` 11 条 |
+| 23 | 正文自动贴底 | `dist/renderer/assets/dsb-patch.js` | 长回复一路跟到底；上翻不拽回；切会话恢复 | `n65_stick_bottom.test.js` 19 条 |
+| 24 | 自指排除 | `agentEngineDsh.js`（`isSelfDoing`） | 「我改完」不是指令，不再误落 clarify / C4n | `n66_self_do_not_cmd.test.js` 31 条 |
 
 ---
 
@@ -147,6 +157,7 @@ intentOf('如果目标与预算不匹配，请直接指出问题') →
 
 ## 8. 其它
 
+- **guidanceGuard（new55，v0 判据 · 尚未接线）**：人在说「我不知道怎么下手」时先指方向、不要硬写——`detect()` 两条同时成立才进 stuck（命中卡壳信号 + 不是明确要东西），并排除事实询问 / 评价复盘 / 取消三类误伤；`guidanceBlock()` 给提示词块。**目前只有判据、引擎还没 require 它**（`tests/n55_stuck_guidance.test.js` 的 W1 断言锁着这一点，39 条）
 - **initWizard**：首次启动的配置闭环（探测 → 写 config → 归一化网关地址：`/v1` 结尾、`/chat/completions` 双拼去重）
 - **ops 支路（`buildOpsAuxBlocks` / `designAuxBlock` / `opsResearchBlock` / `activityNeedOf`）**：只有对应类型的任务才注入对应块（调研 8 层、活动前置 6 项、设计模具 P1…）
 - **gateTier / riskGate**：该不该打扰用户、危险命令直接拦

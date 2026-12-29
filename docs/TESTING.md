@@ -21,8 +21,19 @@ node tests/run_all.js
 ✓ n52a_intent.test.js                 97 pass / 0 fail
 ✓ n53_activity_brief.test.js          44 pass / 0 fail
 ✓ n54_memory_scope.test.js            15 pass / 0 fail
+✓ n55_stuck_guidance.test.js          39 pass / 0 fail
+✓ n56_recover_own_guard.test.js       14 pass / 0 fail
+✓ n57_citation_footnote.test.js       16 pass / 0 fail
+✓ n59_ask_first.test.js               21 pass / 0 fail
+✓ n60_wit.test.js                     12 pass / 0 fail
+✓ n61_env_ask_cn_paths.test.js        37 pass / 0 fail
+✓ n62_md_table_layout.test.js         11 pass / 0 fail
+✓ n63_activity_gate_narrow.test.js    26 pass / 0 fail
+✓ n64_base_version_claim.test.js      11 pass / 0 fail
+✓ n65_stick_bottom.test.js            19 pass / 0 fail
+✓ n66_self_do_not_cmd.test.js         31 pass / 0 fail
 ────────────────────────────────────────────────────────────
-16 files · 653 pass · 0 fail
+27 files · 890 pass · 0 fail
 ```
 
 - Node ≥ 18；**零第三方依赖**——测试只 `require` 仓库内 `src/` 的模块
@@ -38,6 +49,17 @@ node tests/run_all.js
 | `n52a_intent.test.js` | 97 | 意图判定：特征提取、R0–R7、多子句（R0x/R2p/R5p）、上下文确认 C0–C4；A/B/C/X/G/D/E/F 分组用例 |
 | `n53_activity_brief.test.js` | 44 | 活动前置确认：形态识别、ask/confirm/engine-default 状态机（换话题/改口/过期/chat 轮不追）、hedge 正反例、源码接线 |
 | `n54_memory_scope.test.js` | 15 | 记忆按账号独立：中文名账号不同段（不再塌进 owner 桶）、与产物目录同段、A 写的 B 读不到、注入摘要不串号、旧共享桶不命中 |
+| `n55_stuck_guidance.test.js` | 39 | 卡壳指方向（v0 判据，**引擎尚未接线**）：卡壳信号、事实询问/评价/取消三类误伤、`guidanceBlock` |
+| `n56_recover_own_guard.test.js` | 14 | 中断轮自愈：盘上写过的文件算「自己改的」、空壳必交名回填、开轮注入已落盘产物、更新卡片置顶 |
+| `n57_citation_footnote.test.js` | 16 | 引用链接 + 文末「参考来源」：关键词挂链、来源清单渲染、不许模型自造 URL |
+| `n59_ask_first.test.js` | 21 | 会问再动手：需求不明先推演 + 一个真问题、没验证的不当主交付、对话里只给条件句、暂停多两行 |
+| `n60_wit.test.js` | 12 | 人设口吻：毒舌 + 风趣，但不挤掉输出（`DOUYA_N60_WIT=0` 回滚） |
+| `n61_env_ask_cn_paths.test.js` | 37 | `ELECTRON_RUN_AS_NODE` 不泄漏给孙进程、问完不扣「未完成」、正文只用中文、文件路径显示为可点标签 |
+| `n62_md_table_layout.test.js` | 11 | 长报告不出宽表：协议 3c（三列小表 / 逐条卡片），单条注入不重复 |
+| `n63_activity_gate_narrow.test.js` | 26 | 活动门禁收窄：祈使位置判定、观点/定语/讨论不拦、问卷单行、不答不追问直接默认开工 |
+| `n64_base_version_claim.test.js` | 11 | 底层口径：不主动报底层框架版本号；`DOUYA 3.0` 自身版本照报 |
+| `n65_stick_bottom.test.js` | 19 | 正文自动贴底：跟随到底、用户上翻不拽回、切会话恢复 |
+| `n66_self_do_not_cmd.test.js` | 31 | 自指排除：「我改完 / 我改一下 / 等我改完」不算指令，不落 clarify / C4n |
 | `n51d_delivery_state_gate.test.js` | 56 | 交付状态门禁：流式闸门三态（直通/缓冲/放行）、暂停扣留、`buildPausedStatement` 字段、`acceptance_state: 'paused_budget'` 静态接线、磁盘核对文案 |
 | `n51c_exec_budget.test.js` | 39 | 执行预算：视角识别（桌面/移动/平板）、视觉轮次、无进展熔断（窗口/重复签名/strikes）、次数与时间闸、`snapshot` |
 | `n51c_design_brief.test.js` | 46 | 设计前置确认：缺 Brief 不放行、候选色不当授权、继承已确认 Brief、chat 不触发、`defaultsByEngine` |
