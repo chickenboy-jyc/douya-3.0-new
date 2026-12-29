@@ -618,7 +618,7 @@
         "",
         "一、服务内容",
         "1.1 本软件是一款面向企业与团队日常工作的桌面端 AI Agent（企业版），为你提供对话问答、资料检索、文档写作、表格处理、演示文稿制作、自动化任务等能力。",
-        "1.2 本软件以 Harness 为底层架构、基于 DSH 3.0 开发。部分功能需联网调用第三方模型服务，具体以软件实际提供为准。",
+        "1.2 本软件以 DeepSeek Harness（DSH）为底层架构开发。部分功能需联网调用第三方模型服务，具体以软件实际提供为准。",
         "1.3 开发者可能根据业务需要不时增加、变更或停止部分功能，并会以站内提示等合理方式通知你。",
         "",
         "二、账号注册与使用",
@@ -3256,3 +3256,297 @@
   else window.addEventListener("DOMContentLoaded", sch);
   try { new MutationObserver(sch).observe(document.body || document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
+
+/* ════ new61 · E：正文里的 Windows 路径 → 可点的「📁 文件名」小标签（点击在资源管理器定位；是文件夹就直接打开） ════
+   老板原话：「不要把文件地址在正文文字上显示，要做成点击就可以跳转到文件夹的。」
+   · 只处理已定稿的气泡（页面里有 [data-chat-generating="1"] 正在生成时不碰，避免和 React 重渲染打架）；
+   · 把文本节点里的 C:\...\x.md / D:/... 这类 Windows 绝对路径换成小标签（标题 hover 看完整路径，正文只显文件名），
+     点击 → window.api.showInFolder(完整路径)（主进程：文件夹直接打开，文件在资源管理器里选中）；
+   · 只扫 .msg-bubble 的文本节点（跳过 <pre> 代码块、已有 <a> 和已处理的标签）；处理过的气泡打 data-dsb-path="1"，不重复处理；
+   · 幂等标记 __DSB_PATH_CHIP__；删掉本段即回退。 */
+(function () {
+  "use strict";
+  if (window.__DSB_PATH_CHIP__) return;
+  window.__DSB_PATH_CHIP__ = true;
+
+  // Windows 绝对路径：盘符 + 斜杠 + 至少一段；到空白 / 引号 / 中英文标点为止
+  var PATH_RE = /[A-Za-z]:[\\\/][^\s"'<>|*?\r\n，。；：、（）()【】「」『』]+/g;
+
+  // 纯文本 → 片段数组：[{ t: "text", v }, { t: "path", v }]（DOM 部分只用它；单测也直接测它）
+  function splitPaths(text) {
+    var s = String(text == null ? "" : text);
+    var out = [];
+    var last = 0;
+    var m;
+    PATH_RE.lastIndex = 0;
+    while ((m = PATH_RE.exec(s))) {
+      var raw = m[0];
+      var p = raw;
+      // 前一个字符是英文字母/数字（如 https:）或形如 X:// → 是协议不是盘符，跳过（防 URL 误伤）
+      var prevCh = m.index > 0 ? s.charAt(m.index - 1) : "";
+      if (/[A-Za-z0-9_]/.test(prevCh) || (raw.charAt(1) + raw.charAt(2) + raw.charAt(3)) === "://") { PATH_RE.lastIndex = m.index + Math.max(1, raw.length); continue; }
+      while (p.length > 3 && /[\\\/.]$/.test(p)) p = p.slice(0, -1);
+      if (p.length < 5 || !/^[A-Za-z]:[\\\/].+/.test(p)) { PATH_RE.lastIndex = m.index + Math.max(1, raw.length); continue; }
+      if (m.index > last) out.push({ t: "text", v: s.slice(last, m.index) });
+      out.push({ t: "path", v: p });
+      last = m.index + p.length;
+      PATH_RE.lastIndex = last;
+    }
+    if (last < s.length) out.push({ t: "text", v: s.slice(last) });
+    return out;
+  }
+  function chipLabel(p) {
+    var s = String(p || "").replace(/[\\\/]+$/, "");
+    var i = Math.max(s.lastIndexOf("\\"), s.lastIndexOf("/"));
+    return i >= 0 ? s.slice(i + 1) : s;
+  }
+  window.__DSB_PATH_CHIP_API__ = { splitPaths: splitPaths, chipLabel: chipLabel };
+
+  function ensureCss() {
+    if (document.getElementById && document.getElementById("dsb-path-style")) return;
+    var st = document.createElement("style");
+    st.id = "dsb-path-style";
+    st.textContent = ".dsb-path-chip{display:inline-flex;align-items:center;gap:4px;max-width:280px;padding:0 8px;margin:0 2px;"
+      + "font-size:12px;line-height:20px;vertical-align:baseline;color:#3a9e58;background:rgba(144,209,46,.10);"
+      + "border:1px solid rgba(144,209,46,.38);border-radius:6px;cursor:pointer;text-decoration:none;white-space:nowrap;"
+      + "overflow:hidden;text-overflow:ellipsis;user-select:none}"
+      + ".dsb-path-chip:hover{background:rgba(144,209,46,.22)}"
+      + ".dsb-path-chip:active{transform:translateY(1px)}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function pathifyTextNode(node) {
+    var text = node && node.nodeValue;
+    if (!text || text.length < 5) return;
+    if (!/[A-Za-z]:[\\\/]/.test(text)) return;
+    var parts = splitPaths(text);
+    var hasPath = false;
+    for (var i = 0; i < parts.length; i++) if (parts[i].t === "path") { hasPath = true; break; }
+    if (!hasPath) return;
+    var parent = node.parentNode;
+    if (!parent) return;
+    var doc = node.ownerDocument || document;
+    var frag = doc.createDocumentFragment();
+    parts.forEach(function (x) {
+      if (x.t === "path") {
+        var el = doc.createElement("span");
+        el.className = "dsb-path-chip";
+        el.setAttribute("data-dsb-path", x.v);
+        el.setAttribute("role", "link");
+        el.setAttribute("tabindex", "0");
+        el.title = "点击在文件夹里定位：" + x.v;
+        el.textContent = "📁 " + chipLabel(x.v);
+        frag.appendChild(el);
+      } else {
+        frag.appendChild(doc.createTextNode(x.v));
+      }
+    });
+    parent.replaceChild(frag, node);
+  }
+
+  function walkBubbles() {
+    if (!document.querySelectorAll || !document.createTreeWalker || typeof NodeFilter === "undefined") return;
+    if (document.querySelector && document.querySelector('[data-chat-generating="1"]')) return; // 正在生成：等定稿
+    ensureCss();
+    var bubbles = document.querySelectorAll(".msg-bubble");
+    for (var i = 0; i < bubbles.length; i++) {
+      var b = bubbles[i];
+      if (b.getAttribute("data-dsb-path") === "1") continue;
+      var walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentNode;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          var tag = (p.nodeName || "").toUpperCase();
+          if (tag === "PRE") return NodeFilter.FILTER_REJECT;
+          if (p.closest && p.closest("pre,a,.dsb-path-chip")) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      }, false);
+      var nodes = [];
+      var t;
+      while ((t = walker.nextNode())) nodes.push(t);
+      for (var k = 0; k < nodes.length; k++) { try { pathifyTextNode(nodes[k]); } catch (e) { console.warn('[dsb-path] 路径标签化失败（不影响显示）:', e && e.message); } }
+      b.setAttribute("data-dsb-path", "1");
+    }
+  }
+
+  try {
+    document.addEventListener("click", function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest(".dsb-path-chip") : null;
+      if (!el) return;
+      ev.preventDefault(); ev.stopPropagation();
+      var p = el.getAttribute("data-dsb-path") || "";
+      if (!p) return;
+      try {
+        if (window.api && typeof window.api.showInFolder === "function") window.api.showInFolder(p);
+        else if (window.api && typeof window.api.openPath === "function") window.api.openPath(p);
+      } catch (e) {}
+    }, true);
+  } catch (e) {}
+
+  var pending = null;
+  function schedule() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; try { walkBubbles(); } catch (e) { console.warn('[dsb-path] 扫描失败:', e && e.message); } }, 180);
+  }
+  try {
+    if (document.body && typeof MutationObserver === "function") {
+      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true });
+      schedule();
+    }
+  } catch (e) {}
+})();
+
+/* ════ new65 · 正文自动贴底：说完停在半路、要手动拉到底 ════
+   现象（老板 12-29）：「每次说完 他不会拉到正文最下面 需要手动去拉」。
+   取证（宿主 index-*.js 的 WI 组件，不在本文件；这里只说明为什么要在 DOM 层补）：
+   ① 它的自动贴底 effect 只认 revision = 消息条数 +「最后一条消息的 content 长度」+（生成中?1:0）。本轮里只要
+      引擎把 tool_call 追加在 assistant 后面（renderer 把 tool_call 也当一条消息挂在末尾），o[o.length-1] 就是
+      tool_call（content 恒为空）⇒ 助手正文再长 revision 也不变 ⇒ 不触发贴底；
+   ② 收尾（finally）里 N 由 1→0 只让 revision 变一次：0ms / rAF / 90ms 三次贴底就收工，可 qPump 还在补帧把
+      剩余正文滴完、dsb 的复制按钮/折叠块也要百毫秒后才挂上 ⇒ 内容继续长高，再没人滚；
+   ③ 它的 scroll 监听 `y.current = atBottom`：程序刚写到底、scroll 事件晚到而内容又长高 >24px，会把「贴底」
+      标志误清成 false，这一轮后面都不再跟。
+   修法（只写 scrollTop，不碰 React / 引擎；删掉本段即回退）：
+   · 盯主对话容器 .chat（不含微信开发者工具那页的 .chat.dw-chat）：内容一有变化（流式逐字、折叠块/复制按钮晚挂）
+     就在 rAF 里把 scrollTop 顶到底——只要「贴底」标志还立着；
+   · 贴底判定：离底 ≤24px（与宿主 WI 同阈值）= 贴底；我们上一次写进去的那个位置不算「用户上滚」；
+   · 用户自己往上滚（离底 >24px 且 scrollTop 掉到上次写入位置以下）→ 停跟；
+     滚回底部 / 发新消息（新 .msg.user 挂上）/ 换会话（整批消息挂上）→ 恢复跟随；
+   · 容器不可见（clientHeight=0，比如切到别的页）时不写、也不空转；
+   · 幂等标记 __DSB_STICK_BOTTOM__。 */
+(function () {
+  "use strict";
+  if (window.__DSB_STICK_BOTTOM__) return;
+  window.__DSB_STICK_BOTTOM__ = true;
+
+  var TOL = 24;        // 离底多少 px 以内算「贴底」（与宿主 WI 的 bottomThreshold 一致）
+  var IDLE_MS = 900;   // 最后一次内容变化后再盯多久（覆盖字体/图片/折叠晚一拍的排版）
+  var SEL = ".chat:not(.dw-chat):not([data-dsb-stick])";
+
+  // 这次 scroll 事件之后，「贴底」标志还立不立？
+  //   lastAuto = 我们上一次写进去的 scrollTop（没写过是 -1）
+  function keepStick(scrollTop, scrollHeight, clientHeight, lastAuto) {
+    var st = Number(scrollTop) || 0, sh = Number(scrollHeight) || 0, ch = Number(clientHeight) || 0;
+    if (ch <= 0) return true;                                    // 容器不可见：不算离底
+    if (sh - ch - st <= TOL) return true;                        // 就在底部
+    if (lastAuto >= 0 && st >= Number(lastAuto) - 4) return true; // 是我们自己写的那次，只是内容又长高了
+    return false;                                                // 用户自己往上滚了
+  }
+
+  function isUserMsg(n) {
+    try {
+      if (!n || n.nodeType !== 1) return false;
+      var cls = " " + String(n.className || "") + " ";
+      if (cls.indexOf(" msg ") >= 0 && cls.indexOf(" user ") >= 0) return true;
+      return !!(n.querySelector && n.querySelector(".msg.user"));
+    } catch (e) { return false; }
+  }
+
+  function attach(scroller) {
+    if (!scroller || scroller.__dsbStickAttached) return;
+    scroller.__dsbStickAttached = true;
+    if (typeof scroller.setAttribute === "function") scroller.setAttribute("data-dsb-stick", "1");
+
+    var stick = true;      // 贴底标志（初值：跟着底）
+    var lastAuto = -1;     // 我们上一次写进去的 scrollTop
+    var raf = null;
+    var until = 0;         // 盯到什么时候（最后一次变化 + IDLE_MS）
+
+    function nearBottom() {
+      var ch = Number(scroller.clientHeight) || 0;
+      if (ch <= 0) return true; // 不可见：不用滚，也别空转
+      return (Number(scroller.scrollHeight) || 0) - ch - (Number(scroller.scrollTop) || 0) <= TOL;
+    }
+    function toBottom() {
+      try {
+        scroller.scrollTop = Number(scroller.scrollHeight) || 0;
+        lastAuto = Number(scroller.scrollTop) || 0;
+      } catch (e) {}
+    }
+    function tick() {
+      raf = null;
+      try {
+        if (scroller.isConnected === false) return; // 容器被换掉：交给 scan 重新挂
+        if (stick && !nearBottom()) toBottom();
+        if (Date.now() < until) {
+          if (typeof requestAnimationFrame === "function") raf = requestAnimationFrame(tick);
+        }
+      } catch (e) {}
+    }
+    function pump() {
+      until = Math.max(until, Date.now() + IDLE_MS);
+      if (raf !== null) return;
+      if (typeof requestAnimationFrame === "function") { raf = requestAnimationFrame(tick); return; }
+      if (stick && !nearBottom()) toBottom(); // 没有 rAF（单测/老环境）：同步贴一次
+    }
+
+    try {
+      scroller.addEventListener("scroll", function () {
+        var was = stick;
+        stick = keepStick(scroller.scrollTop, scroller.scrollHeight, scroller.clientHeight, lastAuto);
+        if (stick && !was) pump(); // 用户自己滚回底部：恢复跟随
+      }, { passive: true });
+    } catch (e) {}
+
+    try {
+      if (typeof MutationObserver === "function") {
+        new MutationObserver(function (muts) {
+          for (var i = 0; i < muts.length; i++) {
+            var rec = muts[i];
+            if (rec && rec.type === "childList" && rec.addedNodes) {
+              for (var j = 0; j < rec.addedNodes.length; j++) {
+                if (isUserMsg(rec.addedNodes[j])) stick = true; // 发了新消息 / 换了会话：重新跟
+              }
+            }
+          }
+          pump();
+        }).observe(scroller, { childList: true, subtree: true, characterData: true });
+      }
+    } catch (e) {}
+
+    pump();
+  }
+
+  function scan() {
+    try {
+      if (typeof document.querySelector !== "function") return;
+      var el = document.querySelector(SEL);
+      if (el) attach(el);
+    } catch (e) {}
+  }
+
+  var scanTimer = null;
+  function scheduleScan() {
+    if (scanTimer) return;
+    scanTimer = setTimeout(function () { scanTimer = null; scan(); }, 80);
+  }
+
+  try {
+    if (document.body && typeof MutationObserver === "function") {
+      new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true });
+    }
+  } catch (e) {}
+  scheduleScan();
+
+  window.__DSB_STICK_BOTTOM_API__ = { keepStick: keepStick, isUserMsg: isUserMsg, attach: attach, scan: scan };
+})();
+
+/* ════ new57 · 正文引用角标：外链点击交系统浏览器打开（原来 will-navigate 全拦 ⇒ 点了没反应） ════ */
+(function () {
+  "use strict";
+  if (window.__DSB_FOOTNOTE_CLICK__) return;
+  window.__DSB_FOOTNOTE_CLICK__ = true;
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = String(a.getAttribute("href") || "").trim();
+    if (!/^https?:\/\//i.test(href)) return; // 页内锚点（脚注上下跳）保持默认行为
+    ev.preventDefault();
+    try {
+      if (window.api && typeof window.api.openExternal === "function") window.api.openExternal(href);
+      else window.open(href, "_blank");
+    } catch (e) {}
+  }, true);
+})();
+

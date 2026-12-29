@@ -120,8 +120,11 @@ function buildPausedStatement(o) {
     }
   }
   if (reason) lines.push('- 停止原因：' + reason + '。');
+  // new59 · 暂停时说清「原本要做的事 / 还没做完什么」（老板 12-29：停的时候要看得懂停在哪、还差什么）
+  if (op.goalTitle) lines.push('- 原本要做的是：' + String(op.goalTitle).slice(0, 80));
+  if (op.missing) lines.push('- 还没做完：' + String(op.missing));
   lines.push('');
-  lines.push('要继续就说「继续」，我接着做；已写出的文件不会丢。');
+  lines.push('要继续就说「继续」，我接着做（会重新给一轮预算）；要换做法就直接说你要的样子（比如换成 exe / 换个方向）。已写出的文件不会丢。');
   return lines.join('\n');
 }
 

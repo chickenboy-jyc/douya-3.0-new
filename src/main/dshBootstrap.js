@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 
-const INSTALLER_NAME = 'deepseek-harness-0.3.0-rc.2-win-x64.exe';
+const INSTALLER_NAME = 'deepseek-harness-0.4.0-rc.1-win-x64.exe';
 const INSTALL_WAIT_MS = 180 * 1000;
 
 /** 与 dshClient.defaultExeCandidates 同一组位置（改一处要改两处，这里注明以免漂移）。 */

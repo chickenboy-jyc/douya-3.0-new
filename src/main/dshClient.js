@@ -78,9 +78,42 @@
 
 const { spawn } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { StringDecoder } = require('string_decoder');
 const { decodeOutput } = require('./childOutput');
+
+// new61 · A（2026-12-29 15:xx 老板批准）：ELECTRON_RUN_AS_NODE 泄漏。
+//   豆芽必须用它起 dsh（Electron 的 Node 模式，见文件头 ①），但 dsh 的 bash / pwsh 工具会把父进程环境原样传给孙进程
+//   （dsh-subprocess 的 scrubbedParentEnv 只清 /KEY|PASSWORD|SECRET|TOKEN/i 与 DSH_* 开头，实测），于是模型在豆芽里
+//   启动任何 Electron 应用（如自己打的 .exe）都会被当 Node 跑（实测：窗口起不来、platform_channel 拒绝访问 0x5、退出码 0x80000003）。
+//   修法：起 dsh 时加 --require 一个预加载脚本，在 dsh 进程启动的第一时间把 ELECTRON_RUN_AS_NODE 从 process.env 摘掉
+//   （Electron 在进程启动早期就已消费过它，删掉不影响 dsh 继续以 Node 模式运行）⇒ 孙进程不再继承。
+//   回滚：DOUYA_N61_ENVGUARD=0 时不加 --require（回到旧行为）。
+function n61EnvGuardOn() {
+  return String(process.env.DOUYA_N61_ENVGUARD || '1') !== '0';
+}
+const DSH_ENV_GUARD_SRC = [
+  '// douya new61 · 由 dshClient 以 --require 预加载（见 dshClient.js n61 段）。',
+  '// dsh 以 Electron 的 Node 模式启动需要 ELECTRON_RUN_AS_NODE=1；该变量已被 Electron 启动时消费，',
+  '// 这里立刻从进程环境摘掉，免得 dsh 的 bash / pwsh 起的所有孙进程继承它（Electron 应用会被当 Node 跑）。',
+  'try { delete process.env.ELECTRON_RUN_AS_NODE; } catch (e) { /* ignore */ }',
+  '',
+].join('\n');
+/** 把守护脚本写到临时目录（内容变了才重写）；写不了返回 ''（宁可退回旧行为，也不让 dsh 起不来）。 */
+function ensureDshEnvGuard() {
+  const f = path.join(os.tmpdir(), 'douya-dsh-env-guard.js');
+  try {
+    const cur = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    if (cur !== DSH_ENV_GUARD_SRC) fs.writeFileSync(f, DSH_ENV_GUARD_SRC, 'utf8');
+    return f;
+  } catch (e) {
+    // 写不了就退回旧行为（不预加载），但要留痕：这是唯一会让 -require 守护失效的地方。
+    console.warn('[dsh-client] n61 env guard 写入失败（退回旧行为，dsh 照常启动）：' + ((e && e.message) || e));
+    return '';
+  }
+}
+
 
 /** ACP 帧是换行分隔的 JSON-RPC 2.0。 */
 const ACP_PROTOCOL_VERSION = 1;
@@ -568,12 +601,15 @@ function createDshClient(options) {
     const childEnv = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
     delete childEnv.NODE_OPTIONS;
     delete childEnv.NODE_EXTRA_CA_CERTS;
+    // new61 · A：给 dsh 的 Node 模式加 --require 预加载，把 ELECTRON_RUN_AS_NODE 从 dsh 进程环境里摘掉（见 n61EnvGuardOn）。
+    const guardFile = n61EnvGuardOn() ? ensureDshEnvGuard() : '';
+    const guardArgs = guardFile ? ['--require', guardFile] : [];
     // new32 · 启动重试：实测「启动即退 code=5」是偶发（同一份 exe/参数，手动跑能常驻、
     //   从豆芽里起第一次却常直接退 5，且 stderr 一个字都没有）。旧代码只在 newSession 里重试，
     //   ensureClient 的 start() 第一次失败就把整轮对话判死；这里对早退重试 3 次（间隔 500ms），
     //   仍失败才抛。失败时把退出码序列 + env 关键项写到 <tmp>/douya-dsh-start-fail.json 留证。
     const tryOnce = async () => {
-      const proc = spawn(paths.exe, ['--expose-internals', paths.bin, '--profile', profile], {
+      const proc = spawn(paths.exe, ['--expose-internals'].concat(guardArgs, [paths.bin, '--profile', profile]), {
         cwd: defaultCwd,
         env: childEnv,
         stdio: ['pipe', 'pipe', 'pipe'],
@@ -954,6 +990,8 @@ function createDshClient(options) {
 
 module.exports = {
   createDshClient,
+  ensureDshEnvGuard,
+  n61EnvGuardOn,
   resolveDshPaths,
   modelRoute,
   resolveModelValue,

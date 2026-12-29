@@ -394,6 +394,13 @@ ipcMain.handle('file:showInFolder', async (_e, p) => {
   const target = String(p || '');
   if (!target) return { ok: false, error: 'empty path' };
   try {
+    // new61 · E：路径 chip / 成果卡共用同一入口 —— 路径是文件夹就直接打开它（看里面的文件），是文件才在资源管理器里选中它。
+    let st = null;
+    try { st = fs.statSync(target); } catch (e) { console.warn('[file:showInFolder] stat 失败（按旧路走）：' + ((e && e.message) || e)); }
+    if (st && st.isDirectory()) {
+      const err = await shell.openPath(target);
+      return err ? { ok: false, error: err } : { ok: true };
+    }
     shell.showItemInFolder(target);
     return { ok: true };
   } catch (e) {

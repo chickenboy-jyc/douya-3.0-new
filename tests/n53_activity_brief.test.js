@@ -95,10 +95,14 @@ ok('A10', '待答期间说「按默认吧」→ confirm/answered，form=活动�
 /* ===== ⑪ 连续两次没答出来 → engine-default 开工（brief.source=engine-default） ===== */
 const k11 = nk('again');
 G(k11, '给我做一个元旦的活动', 'new_goal');
+// new63（2026-12-29，老板选 C-B）：默认不再「问两次」——不答就直接按默认开工。
+//   这两条锁的是旧规格（追问两次），用 DOUYA_N63=0 复现（回退开关同时被验证）；新规格见 n63_activity_gate_narrow.test.js B3/B4。
+process.env.DOUYA_N63 = '0';
 const g11a = G(k11, '这场活动大概什么时候办合适', 'new_goal');
 ok('A11', '待答再说活动（仍没说形态）→ ask-again（第二次问）',
   g11a.action === 'ask' && g11a.reason === 'ask-again', JSON.stringify(g11a));
 const g11b = G(k11, '那这场活动要准备什么', 'new_goal');
+if (process.env.DOUYA_N63 === '0') delete process.env.DOUYA_N63;
 ok('A12', '两次都没答 → confirm/engine-default-after-2-asks（按默认开工）',
   g11b.action === 'confirm' && g11b.reason === 'engine-default-after-2-asks' && g11b.brief.source === 'engine-default',
   JSON.stringify(g11b));

@@ -121,14 +121,51 @@ function buildBrief(p, source) {
   };
 }
 
-function askSentence() {
+
+// ===== new63（2026-12-29 16:29 老板选 C）：门禁误拦修 =====
+//   事故：老板发一段 300 字的 GEO / 竞品判断（里面有「借着学习做线下沙龙的」），被当成「要做沙龙」的请求 →
+//   不调模型直接甩「先对齐 3 件事」问卷。老板原话：「what？这是什么鬼」。
+//   A 收窄：请求动词必须落在「祈使位置」（子句开头，可带 帮我/给我/我想/周末 等前缀）；长文（>160 字）须有显式
+//     「帮我/给我/请你/麻烦/替我做」才算请求 —— 观点 / 定语里的「做…沙龙」不再算。
+//   B 改问法：三行问卷砍成一行；不答不追问，下一轮直接按默认开工（engine-default-no-answer）。
+//   回滚：DOUYA_N63=0 → 回到旧行为（三行问卷 + 追问两次）。
+function n63On() {
+  return String(process.env.DOUYA_N63 || '1') !== '0';
+}
+// 子句切分：只按中文标点 / 换行（不按空格 —— 一整段没标点的观点话就是一个子句，开头不可能是祈使句）
+const CLAUSE_SPLIT_RE = /[。！？!?；;，,\n\r]+/;
+const IMP_LEAD = '(?:那[咱们]?|我们?|咱们|你|我|想|要|打算|准备|计划|帮我|给我|请你|麻烦你?|能不能|可不可以|可以|请|来|再|先|就|今天|明天|这周|下周|本月|月底|周末|节前|节后|元旦|春节|年底|年初|春季|秋季|夏季|冬季)';
+const IMP_VERB = '(?:帮我|给我|请你|麻烦你?|做|办|搞|弄|策划|筹备|安排|设计|执行|组织|落地|上线|开一[个场份]?|来一[个场份]?|整一[个场份]?|要一[个场份]?|怎么[做办搞弄]?)';
+const IMP_RE = new RegExp('^\\s*(?:' + IMP_LEAD + '\\s*){0,2}' + IMP_VERB);
+const EXPLICIT_ASK_RE = /(帮我|给我|请你|麻烦你?|替我做|替我写|我需要你)/;
+
+/** 是不是「真请求」：某个含活动词的子句以祈使位置开头；长文须带显式请求词。 */
+function imperativeRequestOf(text) {
+  const t = String(text || '');
+  if (!t.trim()) return false;
+  if (t.trim().length > 160 && !EXPLICIT_ASK_RE.test(t)) return false;
+  const clauses = t.split(CLAUSE_SPLIT_RE);
+  for (let i = 0; i < clauses.length; i++) {
+    const c = clauses[i].trim();
+    if (!c) continue;
+    if (!ACTIVITY_RE.test(c)) continue;
+    if (IMP_RE.test(c)) return true;
+  }
+  return false;
+}
+
+function askSentenceLegacy() {
   return [
     '出活动方案前，先对齐 3 件事（回一行就行，不答我就按默认走）：',
     '1. 这次要做成什么形态？默认「活动方案文档」；也可以要 海报 / 直播脚本 / 社群玩法 / 落地页 / 排期表，或者「先聊聊思路」',
-    '2. 给谁看、谁执行？（给诊所需求方看 / 给门店导购执行 / 自己团队用……）',
+    '2. 给谁看、谁执行？（给诊所老板看 / 给门店导购执行 / 自己团队用……）',
     '3. 跟上次那场的关系：新做一套（默认）/ 沿用上次的框架换主题 / 跟上次无关',
     '顺便说更好（不说我按假设写进方案开头）：活动目标、预算上限、线上还是线下。',
   ].join('\n');
+}
+function askSentence() {
+  if (n63On()) return '出活动方案前对齐一句（回一行就行，不答就直接按默认开工）：这次要什么形态 —— 默认「活动方案文档」（也可 海报 / 直播脚本 / 社群玩法 / 落地页 / 排期表 / 先聊思路）？给谁看、谁执行？';
+  return askSentenceLegacy();
 }
 
 function askAgainSentence() {
@@ -186,6 +223,13 @@ function gate(inp) {
     if (turnKind === 'chat') return { action: 'none', reason: 'chat-during-pending' };
     // new53·A-1：pending 期间用户说的跟活动无关（换话题）→ 不追问、保留 pending，等他回来答
     if (!ACTIVITY_RE.test(t) && !RELATED_RE.test(t)) return { action: 'none', reason: 'pending-other-topic' };
+    // new63 · B：不答不追问 —— 下一轮还在说活动仍没说形态 ⇒ 直接按默认开工（不再发第二次问卷）。
+    if (n63On()) {
+      const brief = buildBrief({ isDefault: true }, 'engine-default');
+      st.sessions[key] = { status: 'confirmed', at: nowIso(), brief };
+      saveState(dataDir, st);
+      return { action: 'confirm', brief, reason: 'engine-default-no-answer' };
+    }
     if ((cur.askCount || 1) >= 2) {
       const brief = buildBrief({ isDefault: true }, 'engine-default');
       st.sessions[key] = { status: 'confirmed', at: nowIso(), brief };
@@ -221,7 +265,7 @@ function gate(inp) {
   if (DEFAULT_RE.test(t)) return { action: 'none', reason: 'said-default' };
   // new53·A-1：评价 / 复盘提到「活动」不问；没有「做 / 办 / 搞 / 策划…」请求信号不问
   if (EVAL_RE.test(t)) return { action: 'none', reason: 'evaluation-not-request' };
-  if (!REQUEST_RE.test(t)) return { action: 'none', reason: 'no-request-signal' };
+  if (n63On() ? !imperativeRequestOf(t) : !REQUEST_RE.test(t)) return { action: 'none', reason: 'no-request-signal' };
   st.sessions[key] = { status: 'pending', askCount: 1, at: nowIso() };
   saveState(dataDir, st);
   return { action: 'ask', sentence: askSentence(), askCount: 1, reason: 'need-form' };

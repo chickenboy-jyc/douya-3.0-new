@@ -1322,3 +1322,16 @@ html[data-theme="dark"] .dsb-mkt-btn.is-err, html[data-theme="dark"] .dsb-mkt-er
 .dsb-fold-pre { margin: 0; padding: 8px 10px; white-space: pre-wrap; word-break: break-word; font: 12px/1.65 ui-monospace, Menlo, Consolas, monospace; color: var(--bt-ink, #1f1e1d); background: rgba(127, 127, 127, .08); border-radius: 8px; }
 html[data-theme="dark"] .dsb-fold { border-color: rgba(217, 119, 87, .45); background: rgba(217, 119, 87, .10); }
 html[data-theme="dark"] .dsb-fold-pre { background: rgba(255, 255, 255, .06); }
+
+/* ════ new57 · 正文引用角标（GFM 脚注）：上标编号 + 文末「资料来源」 ════ */
+a[data-footnote-ref] { display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 4px; margin: 0 2px; font-size: 10px; font-weight: 600; line-height: 1; border-radius: 999px; text-decoration: none; vertical-align: super; color: var(--bt-accent, #d97757); background: color-mix(in srgb, var(--bt-accent, #d97757) 14%, transparent); }
+a[data-footnote-ref]:hover { background: color-mix(in srgb, var(--bt-accent, #d97757) 26%, transparent); }
+section[data-footnotes] { margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(127, 127, 127, .35); font-size: 12.5px; line-height: 1.65; }
+section[data-footnotes] > h2 { display: none; }
+section[data-footnotes]::before { content: "资料来源"; display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; letter-spacing: .3px; opacity: .72; }
+section[data-footnotes] ol { margin: 0; padding: 0; list-style: none; counter-reset: fn; }
+section[data-footnotes] li { position: relative; padding-left: 26px; margin: 0 0 4px; counter-increment: fn; word-break: break-word; }
+section[data-footnotes] li::before { content: "[" counter(fn) "]"; position: absolute; left: 0; top: 0; font-size: 11px; font-weight: 600; color: var(--bt-accent, #d97757); }
+section[data-footnotes] li p { margin: 0; display: inline; }
+section[data-footnotes] li a { color: var(--bt-accent, #d97757); word-break: break-all; }
+section[data-footnotes] a[data-footnote-backref] { margin-left: 4px; text-decoration: none; opacity: .55; }

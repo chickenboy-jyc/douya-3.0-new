@@ -109,6 +109,8 @@ function plan({ goal, userText, cwd, storeDir }) {
     const names = [];
     for (const f of (Array.isArray(goal && goal.required_deliverables) ? goal.required_deliverables : [])) names.push(f);
     for (const f of ((goal && Array.isArray(goal.produced)) ? goal.produced : [])) names.push(path.basename(String(f || '')));
+    // new56 · 本任务自己写过的（touched，实时落盘）也算「自己人」候选名——中断轮没法进 produced，靠它
+    for (const f of ((goal && Array.isArray(goal.touched)) ? goal.touched : [])) names.push(path.basename(String(f || '')));
     // 用户本轮点名的文件名（形如 X.md / X.docx）
     const re = /([A-Za-z0-9\u4e00-\u9fff_（）()·\-【】]{1,60}\.(?:md|markdown|docx|xlsx|pptx|pdf|html?|txt|csv|json))/gi;
     let m;
@@ -124,7 +126,8 @@ function plan({ goal, userText, cwd, storeDir }) {
       if (!abs) continue;
       const meta = snap.index[abs] || { sha1: sha1File(abs), bytes: 0 };
       if (!meta.sha1) continue;
-      const own = Array.isArray(goal && goal.produced) && goal.produced.indexOf(abs) >= 0;
+      const own = (Array.isArray(goal && goal.produced) && goal.produced.indexOf(abs) >= 0)
+        || (Array.isArray(goal && goal.touched) && goal.touched.indexOf(abs) >= 0);
       // 注意：**不认 preTurnPresent** —— 它是按「必交文件名」去盘上找的，新任务第一轮就会把同名旧稿捞进来，
       //   拿它当「本任务自己的产出」等于默认授权覆盖（实机 OW-A 第一跑踩到：旧稿被当成 own → 没改道）。
       if (explicit || own) continue;                     // 已获授权（或本就是本任务上一轮的产出）→ 只备份，不改道
@@ -163,6 +166,7 @@ function enforce({ goal, userText, cwd, snap, protect }) {
     const prot = Array.isArray(protect) ? protect.slice() : [];
     const ownSet = {};
     for (const p of ((goal && goal.produced) || [])) ownSet[String(p)] = 1;
+    for (const p of ((goal && goal.touched) || [])) ownSet[String(p)] = 1;
     // 同样**不认 preTurnPresent**：新任务第一轮就会把同名旧稿算进来 → 会把「未授权覆盖」误判成授权。
     const protByPath = {};
     for (const it of prot) protByPath[it.path] = it;
